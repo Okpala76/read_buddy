@@ -16,6 +16,7 @@ import {
   GetEffectiveReminderTimeUseCaseImpl,
 } from "@/features/reminders/application";
 import { NextResponse } from "next/server";
+import { dispatchBuddyEmails } from "@/features/streak-buddies/infrastructure/dispatch-buddy-emails";
 import { dispatchNudgeEmails } from "@/features/streak-buddies/infrastructure/dispatch-nudge-emails";
 
 export async function GET(request: Request) {
@@ -62,12 +63,14 @@ export async function GET(request: Request) {
     const schedulingResult = await scheduleUseCase.execute(now);
     const processingResult = await processUseCase.execute(now);
     const nudgeEmails = await dispatchNudgeEmails(now);
+    const buddyEmails = await dispatchBuddyEmails(now);
 
     return NextResponse.json({
       success: true,
       ...schedulingResult,
       ...processingResult,
       nudgeEmails,
+      buddyEmails,
       timestamp: now.toISOString(),
     });
   } catch (error) {

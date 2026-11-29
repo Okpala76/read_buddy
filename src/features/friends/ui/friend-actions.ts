@@ -6,6 +6,8 @@ import { z } from "zod";
 
 import { db } from "@/db/client";
 import { readingFriends, users } from "@/db/schema";
+import { queueBuddyEmails } from "@/features/streak-buddies/infrastructure/queue-buddy-emails";
+import { scheduleBuddyEmails } from "@/features/streak-buddies/infrastructure/dispatch-buddy-emails";
 import { requireAuth } from "@/lib/auth/server";
 import {
   canRespondToFriendRequest,
@@ -107,18 +109,27 @@ export async function sendFriendRequest(input: unknown) {
     .limit(1);
   if (!target.length) throw new Error("Reader not found");
 
-  const inserted = await database()
-    .insert(readingFriends)
-    .values({
-      ...pair,
-      invitedByUserId: user.id,
-    })
-    .onConflictDoNothing()
-    .returning({ id: readingFriends.id });
-  if (!inserted.length)
-    throw new Error(
-      "You already have a friendship or request with this reader",
-    );
+  await database().transaction(async (tx) => {
+    const inserted = await tx
+      .insert(readingFriends)
+      .values({
+        ...pair,
+        invitedByUserId: user.id,
+      })
+      .onConflictDoNothing()
+      .returning({ id: readingFriends.id });
+    if (!inserted.length)
+      throw new Error(
+        "You already have a friendship or request with this reader",
+      );
+    await queueBuddyEmails(tx, {
+      kind: "FRIEND_INVITE",
+      friendshipId: inserted[0].id,
+      actorId: user.id,
+      recipientIds: [userId],
+    });
+  });
+  scheduleBuddyEmails(user.id);
   revalidatePath("/friends");
 }
 
