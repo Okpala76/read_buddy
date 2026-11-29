@@ -165,3 +165,4 @@ jobs:
           src/features/social-notifications/infrastructure/panel-repository.integration.test.ts
           src/features/book-documents/infrastructure/digital-book-repository.integration.test.ts
           src/features/book-documents/infrastructure/epub-reading-repository.integration.test.ts
+          src/features/leaderboard/infrastructure/drizzle-leaderboard-repository.integration.test.ts

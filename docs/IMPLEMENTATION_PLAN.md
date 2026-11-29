@@ -1,5 +1,9 @@
 # Implementation Plan
 
+## Global reading streak leaderboard
+
+User-authorized addition: all application members automatically appear on the authenticated global leaderboard. Rank by current consecutive reading days in each reader's account timezone, allowing yesterday's streak through the end of today. Equal streaks share a competition rank; pages and EPUB locations never break ties. Show display names and lifetime logged totals only, without emails or book details. Include zero-streak readers, pagination, and the viewer's own place even outside the visible page. Derive from confirmed reading sessions without a new counter or database migration.
+
 ## 1. Foundation
 
 Status: complete.
