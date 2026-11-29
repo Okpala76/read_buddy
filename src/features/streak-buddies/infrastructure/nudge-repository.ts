@@ -9,6 +9,7 @@ import {
   streakNudges,
   streakPartnerships,
   users,
+  nudgeEmailDeliveries,
 } from "@/db/schema";
 import { getUserDayUtcRange } from "@/features/analytics/domain";
 import { localDayKey } from "../domain/nudge";
@@ -31,6 +32,10 @@ export async function sendDailyNudges(
   const senderDay = localDayKey(now, user.timezone);
   const day = getUserDayUtcRange(now, user.timezone);
   const result = await database().transaction(async (tx) => {
+    const [sender] = await tx
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.id, user.id));
     const read = await tx
       .select({ id: readingSessions.id })
       .from(readingSessions)
@@ -83,7 +88,7 @@ export async function sendDailyNudges(
     ].sort();
     if (!ids.length) return { sent: 0, skipped: 0, alreadySent: false };
     const recipients = await tx
-      .select({ id: users.id, timezone: users.timezone })
+      .select({ id: users.id, timezone: users.timezone, email: users.email })
       .from(users)
       .where(or(...ids.map((id) => eq(users.id, id))));
     let sent = 0;
@@ -115,9 +120,20 @@ export async function sendDailyNudges(
           senderId: user.id,
           recipientId: recipient.id,
           recipientDay: localDayKey(now, recipient.timezone),
+          createdAt: now,
         })
         .onConflictDoNothing()
         .returning({ id: streakNudges.id });
+      if (created.length) {
+        await tx.insert(nudgeEmailDeliveries).values({
+          nudgeId: created[0].id,
+          recipientEmail: recipient.email,
+          senderName: sender?.name?.trim() || "Your streak buddy",
+          createdAt: now,
+          updatedAt: now,
+          nextAttemptAt: now,
+        });
+      }
       sent += created.length;
     }
     return { sent, skipped: recipients.length - sent, alreadySent: false };

@@ -5,7 +5,15 @@ vi.mock("server-only", () => ({}));
 const cronMocks = vi.hoisted(() => ({
   scheduleExecute: vi.fn(),
   processExecute: vi.fn(),
+  nudgeExecute: vi.fn(),
 }));
+
+vi.mock(
+  "@/features/streak-buddies/infrastructure/dispatch-nudge-emails",
+  () => ({
+    dispatchNudgeEmails: cronMocks.nudgeExecute,
+  }),
+);
 
 vi.mock("@/config/env", () => ({
   config: { CRON_SECRET: "test-cron-secret" },
@@ -53,6 +61,7 @@ import { GET } from "./route";
 describe("GET /api/cron/reminders", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cronMocks.nudgeExecute.mockResolvedValue({ claimed: 1, sent: 1 });
     cronMocks.scheduleExecute.mockResolvedValue({
       candidates: 2,
       due: 1,
@@ -77,6 +86,7 @@ describe("GET /api/cron/reminders", () => {
     expect(response.status).toBe(401);
     expect(cronMocks.scheduleExecute).not.toHaveBeenCalled();
     expect(cronMocks.processExecute).not.toHaveBeenCalled();
+    expect(cronMocks.nudgeExecute).not.toHaveBeenCalled();
   });
 
   it("schedules due reminders before claiming and dispatching", async () => {
@@ -101,6 +111,8 @@ describe("GET /api/cron/reminders", () => {
     );
     expect(cronMocks.scheduleExecute).toHaveBeenCalledOnce();
     expect(cronMocks.processExecute).toHaveBeenCalledOnce();
+    expect(cronMocks.nudgeExecute).toHaveBeenCalledWith(expect.any(Date));
+    expect(body.nudgeEmails).toEqual({ claimed: 1, sent: 1 });
     expect(cronMocks.scheduleExecute.mock.invocationCallOrder[0]).toBeLessThan(
       cronMocks.processExecute.mock.invocationCallOrder[0],
     );
