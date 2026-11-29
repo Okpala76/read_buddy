@@ -282,9 +282,9 @@ export function ReminderSettingsForm({
                     Email reminders
                   </Label>
                   <p className="text-muted-foreground mt-1 max-w-xl text-sm">
-                    Receive email reminders alongside notifications on your
-                    connected devices. ReadOn sends one normal reminder, not
-                    both.
+                    Receive reading reminders and alerts when a streak buddy
+                    nudges you. Email works alongside notifications on your
+                    connected devices.
                   </p>
                 </div>
               </div>

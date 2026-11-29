@@ -13,6 +13,7 @@ export * from "./pdf-reading-states";
 export * from "./reading-friends";
 export * from "./streak-partnerships";
 export * from "./streak-nudges";
+export * from "./nudge-email-deliveries";
 export * from "./streak-milestones";
 export * from "./social-preferences";
 export * from "./notification-panel";

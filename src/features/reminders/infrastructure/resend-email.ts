@@ -6,6 +6,7 @@ import {
 } from "resend";
 
 import { config } from "@/config/env";
+import type { NudgeEmailInput } from "@/features/streak-buddies/application/process-nudge-emails";
 import type {
   ReminderEmailFailureCode,
   ReminderEmailInput,
@@ -167,6 +168,21 @@ You received this transactional email because reading reminders are enabled in R
   };
 }
 
+export function buildNudgeEmail(
+  input: NudgeEmailInput,
+  appUrl: string,
+): ReminderEmailContent {
+  const name =
+    input.senderName.replace(/\s+/g, " ").trim() || "Your streak buddy";
+  const dashboardUrl = new URL("/dashboard", appUrl).toString();
+  const settingsUrl = new URL("/reminders", appUrl).toString();
+  return {
+    subject: `${name} nudged you to read`,
+    html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;line-height:1.6;max-width:600px;margin:0 auto;padding:24px"><h1>A little encouragement to read</h1><p><strong>${escapeHtml(name)}</strong> nudged you to pick up your book and keep your reading rhythm going.</p><p>A few pages can make a difference.</p><p><a href="${escapeHtml(dashboardUrl)}">Open ReadOn and read</a></p><p style="font-size:12px">You received this because a streak buddy nudged you and email reminders are enabled. <a href="${escapeHtml(settingsUrl)}">Manage email reminders</a>.</p></body></html>`,
+    text: `${name} nudged you to pick up your book and keep your reading rhythm going.\n\nA few pages can make a difference.\nOpen ReadOn and read: ${dashboardUrl}\n\nYou received this because a streak buddy nudged you and email reminders are enabled. Manage email reminders: ${settingsUrl}`,
+  };
+}
+
 export class ResendEmailService implements ReminderEmailSender {
   private readonly client: ResendClient | null;
 
@@ -213,6 +229,30 @@ export class ResendEmailService implements ReminderEmailSender {
         return { status: "FAILED", ...classifyEmailFailure(error) };
       }
 
+      return { status: "ACCEPTED", providerMessageId: data.id };
+    } catch (error) {
+      return { status: "FAILED", ...classifyEmailFailure(error) };
+    }
+  }
+
+  async sendNudge(input: NudgeEmailInput): Promise<ReminderEmailSendResult> {
+    const fromEmail = this.settings.fromEmail ?? config.RESEND_FROM_EMAIL;
+    if (!this.client || !fromEmail)
+      return {
+        status: "FAILED",
+        classification: "PERMANENT",
+        errorCode: "PROVIDER_CONFIG_ERROR",
+      };
+    const content = buildNudgeEmail(
+      input,
+      this.settings.appUrl ?? config.NEXT_PUBLIC_APP_URL,
+    );
+    try {
+      const { data, error } = await this.client.emails.send(
+        { from: fromEmail, to: input.recipientEmail, ...content },
+        { idempotencyKey: `buddy-nudge/${input.deliveryId}` },
+      );
+      if (error) return { status: "FAILED", ...classifyEmailFailure(error) };
       return { status: "ACCEPTED", providerMessageId: data.id };
     } catch (error) {
       return { status: "FAILED", ...classifyEmailFailure(error) };

@@ -11,6 +11,7 @@ vi.mock("@/config/env", () => ({
 import type { ReminderEmailInput } from "../application";
 import {
   buildReminderEmail,
+  buildNudgeEmail,
   classifyEmailFailure,
   ResendEmailService,
 } from "./resend-email";
@@ -24,6 +25,60 @@ const input: ReminderEmailInput = {
   dailyPageTarget: 15,
   scheduledFor: new Date("2026-10-05T18:00:00.000Z"),
 };
+
+describe("Buddy nudge email", () => {
+  const nudge = {
+    deliveryId: "nudge-email-1",
+    recipientEmail: "reader@example.com",
+    senderName: "A <Buddy>\r\nHello",
+  };
+  it("escapes names, normalizes subject whitespace, and links to reading and email settings", () => {
+    const content = buildNudgeEmail(nudge, "https://www.readon.com.ng");
+    expect(content.subject).toBe("A <Buddy> Hello nudged you to read");
+    expect(content.html).toContain("A &lt;Buddy&gt; Hello");
+    expect(content.html).not.toContain("<Buddy>");
+    expect(content.text).toContain("https://www.readon.com.ng/dashboard");
+    expect(content.text).toContain("https://www.readon.com.ng/reminders");
+  });
+  it("keeps the same provider idempotency key on retries", async () => {
+    const client = createClient({ data: { id: "message" }, error: null });
+    const service = new ResendEmailService({
+      client,
+      fromEmail: "ReadOn <reminders@readon.com.ng>",
+      appUrl: "https://www.readon.com.ng",
+    });
+    await service.sendNudge(nudge);
+    await service.sendNudge(nudge);
+    expect(client.emails.send.mock.calls[0]).toEqual(
+      client.emails.send.mock.calls[1],
+    );
+    expect(client.emails.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "reader@example.com",
+        from: "ReadOn <reminders@readon.com.ng>",
+      }),
+      { idempotencyKey: "buddy-nudge/nudge-email-1" },
+    );
+  });
+  it("classifies provider failures for retry", async () => {
+    const client = createClient({ data: null, error: { statusCode: 429 } });
+    const service = new ResendEmailService({
+      client,
+      fromEmail: "ReadOn <reminders@readon.com.ng>",
+    });
+    expect(await service.sendNudge(nudge)).toMatchObject({
+      status: "FAILED",
+      classification: "RETRYABLE",
+      errorCode: "RESEND_RATE_LIMIT",
+    });
+  });
+  it("does not send when the provider is unconfigured", async () => {
+    expect(await new ResendEmailService().sendNudge(nudge)).toMatchObject({
+      status: "FAILED",
+      errorCode: "PROVIDER_CONFIG_ERROR",
+    });
+  });
+});
 
 function createClient(response: unknown) {
   return {
