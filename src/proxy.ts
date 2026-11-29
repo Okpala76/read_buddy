@@ -1,16 +1,29 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
 
-export default clerkMiddleware((_auth, request) => {
-  if (request.nextUrl.hostname !== "read-buddy-eight.vercel.app") {
-    return;
+const authenticate = clerkMiddleware();
+const legacyHosts = new Set([
+  "read-buddy-eight.vercel.app",
+  "read-buddy.ogalandlord.com.ng",
+]);
+
+export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  // The existing VPS scheduler calls this authenticated endpoint directly.
+  const legacyScheduler = request.nextUrl.pathname === "/api/cron/reminders";
+  if (legacyHosts.has(request.nextUrl.hostname) && !legacyScheduler) {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.hostname = "www.readon.com.ng";
+    canonicalUrl.port = "";
+    return NextResponse.redirect(canonicalUrl, 308);
   }
 
-  const canonicalUrl = request.nextUrl.clone();
-  canonicalUrl.hostname = "read-buddy.ogalandlord.com.ng";
-
-  return NextResponse.redirect(canonicalUrl, 308);
-});
+  return authenticate(request, event);
+}
 
 export const config = {
   matcher: [
