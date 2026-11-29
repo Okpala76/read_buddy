@@ -6,6 +6,8 @@ import { z } from "zod";
 
 import { db } from "@/db/client";
 import { readingFriends, streakPartnerships, users } from "@/db/schema";
+import { queueBuddyEmails } from "../infrastructure/queue-buddy-emails";
+import { scheduleBuddyEmails } from "../infrastructure/dispatch-buddy-emails";
 import { requireAuth } from "@/lib/auth/server";
 import {
   canReplyToStreakInvite,
@@ -123,11 +125,13 @@ export async function inviteStreakBuddy(input: unknown) {
       .where(eq(streakPartnerships.friendshipId, friendshipId))
       .limit(1)
       .for("update");
+    let partnershipId: string;
     if (prior.length) {
       if (prior[0].status !== "ENDED")
         throw new Error(
           "A streak invitation or partnership already exists with this friend",
         );
+      partnershipId = prior[0].id;
       await tx
         .update(streakPartnerships)
         .set({
@@ -143,13 +147,29 @@ export async function inviteStreakBuddy(input: unknown) {
           ),
         );
     } else {
-      await tx.insert(streakPartnerships).values({
-        friendshipId,
-        invitedByUserId: user.id,
-        status: "PENDING",
-      });
+      const [created] = await tx
+        .insert(streakPartnerships)
+        .values({
+          friendshipId,
+          invitedByUserId: user.id,
+          status: "PENDING",
+        })
+        .returning({ id: streakPartnerships.id });
+      partnershipId = created.id;
     }
+    await queueBuddyEmails(tx, {
+      kind: "STREAK_INVITE",
+      friendshipId,
+      partnershipId,
+      actorId: user.id,
+      recipientIds: [
+        friends[0].userLowId === user.id
+          ? friends[0].userHighId
+          : friends[0].userLowId,
+      ],
+    });
   });
+  scheduleBuddyEmails(user.id);
   revalidatePath("/friends");
 }
 
@@ -164,6 +184,7 @@ export async function respondToStreakInvitation(input: unknown) {
     const rows = await tx
       .select({
         id: streakPartnerships.id,
+        friendshipId: streakPartnerships.friendshipId,
         status: streakPartnerships.status,
         invitedByUserId: streakPartnerships.invitedByUserId,
         low: readingFriends.userLowId,
@@ -216,7 +237,16 @@ export async function respondToStreakInvitation(input: unknown) {
       .returning({ id: streakPartnerships.id });
     if (!changed.length)
       throw new Error("Streak invitation has already been handled");
+    if (decision === "ACTIVE")
+      await queueBuddyEmails(tx, {
+        kind: "STREAK_ACCEPTED",
+        friendshipId: item.friendshipId,
+        partnershipId,
+        actorId: user.id,
+        recipientIds: [item.low, item.high],
+      });
   });
+  if (decision === "ACTIVE") scheduleBuddyEmails(user.id);
   revalidatePath("/friends");
 }
 

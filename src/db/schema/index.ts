@@ -19,3 +19,5 @@ export * from "./streak-milestones";
 export * from "./social-preferences";
 export * from "./notification-panel";
 export * from "./digital-book-uploads";
+
+export * from "./buddy-email-deliveries";

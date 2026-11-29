@@ -6,6 +6,7 @@ import {
 } from "resend";
 
 import { config } from "@/config/env";
+import type { BuddyEmailInput } from "@/features/streak-buddies/application/process-buddy-emails";
 import type { NudgeEmailInput } from "@/features/streak-buddies/application/process-nudge-emails";
 import type {
   ReminderEmailFailureCode,
@@ -183,6 +184,33 @@ export function buildNudgeEmail(
   };
 }
 
+export function buildBuddyEmail(
+  input: BuddyEmailInput,
+  appUrl: string,
+): ReminderEmailContent {
+  const name =
+    input.senderName.replace(/\s+/g, " ").trim() || "A ReadOn reader";
+  const friendsUrl = new URL("/friends", appUrl).toString();
+  const settingsUrl = new URL("/reminders", appUrl).toString();
+  const accepted = input.kind === "STREAK_ACCEPTED";
+  const subject = accepted
+    ? `You and ${name} are now streak buddies`
+    : input.kind === "STREAK_INVITE"
+      ? `${name} invited you to be streak buddies`
+      : `${name} sent you a reading-friend invitation`;
+  const message = accepted
+    ? `You and ${name} are now streak buddies on ReadOn. Keep your reading streaks going and encourage each other along the way.`
+    : input.kind === "STREAK_INVITE"
+      ? `${name} invited you to be a streak buddy on ReadOn. Open your Friends page to accept or decline.`
+      : `${name} would like to be your reading friend on ReadOn. Open your Friends page to accept or decline.`;
+  const action = accepted ? "See your streak buddies" : "Review invitation";
+  return {
+    subject,
+    html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;line-height:1.6;max-width:600px;margin:0 auto;padding:24px"><h1>${accepted ? "Your streak journey starts here" : "You have a reading invitation"}</h1><p>${escapeHtml(message)}</p><p><a href="${escapeHtml(friendsUrl)}">${action}</a></p><p style="font-size:12px">This email follows a ReadOn friendship or streak-buddy invitation. <a href="${escapeHtml(settingsUrl)}">Manage email notifications</a>.</p></body></html>`,
+    text: `${message}\n\n${action}: ${friendsUrl}\n\nManage email notifications: ${settingsUrl}`,
+  };
+}
+
 export class ResendEmailService implements ReminderEmailSender {
   private readonly client: ResendClient | null;
 
@@ -251,6 +279,29 @@ export class ResendEmailService implements ReminderEmailSender {
       const { data, error } = await this.client.emails.send(
         { from: fromEmail, to: input.recipientEmail, ...content },
         { idempotencyKey: `buddy-nudge/${input.deliveryId}` },
+      );
+      if (error) return { status: "FAILED", ...classifyEmailFailure(error) };
+      return { status: "ACCEPTED", providerMessageId: data.id };
+    } catch (error) {
+      return { status: "FAILED", ...classifyEmailFailure(error) };
+    }
+  }
+  async sendBuddy(input: BuddyEmailInput): Promise<ReminderEmailSendResult> {
+    const fromEmail = this.settings.fromEmail ?? config.RESEND_FROM_EMAIL;
+    if (!this.client || !fromEmail)
+      return {
+        status: "FAILED",
+        classification: "PERMANENT",
+        errorCode: "PROVIDER_CONFIG_ERROR",
+      };
+    const content = buildBuddyEmail(
+      input,
+      this.settings.appUrl ?? config.NEXT_PUBLIC_APP_URL,
+    );
+    try {
+      const { data, error } = await this.client.emails.send(
+        { from: fromEmail, to: input.recipientEmail, ...content },
+        { idempotencyKey: `buddy-relationship/${input.deliveryId}` },
       );
       if (error) return { status: "FAILED", ...classifyEmailFailure(error) };
       return { status: "ACCEPTED", providerMessageId: data.id };
