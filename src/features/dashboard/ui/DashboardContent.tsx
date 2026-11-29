@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContinuePdfButton } from "@/features/book-documents/ui/ContinuePdfButton";
 import {
   ArrowRight,
   BookOpen,
@@ -142,19 +143,23 @@ export function DashboardContent({
               </div>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href={
-                    currentBook?.epubProgress || currentBook?.pdfProgress
-                      ? "/books"
-                      : "/sessions"
-                  }
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors"
-                >
-                  <BookOpen className="size-4" aria-hidden="true" />
-                  {currentBook?.epubProgress || currentBook?.pdfProgress
-                    ? "Open library reader"
-                    : "Log reading"}
-                </Link>
+                {currentBook.documentFormat === "PDF" ? (
+                  <ContinuePdfButton
+                    key={currentBook.id}
+                    bookId={currentBook.id}
+                    currentPage={currentBook.currentPage}
+                  />
+                ) : (
+                  <Link
+                    href={currentBook.epubProgress ? "/books" : "/sessions"}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors"
+                  >
+                    <BookOpen className="size-4" aria-hidden="true" />
+                    {currentBook.epubProgress
+                      ? "Open library reader"
+                      : "Log reading"}
+                  </Link>
+                )}
                 <Link
                   href="/books"
                   className="border-border bg-background hover:bg-muted motion-press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-colors"

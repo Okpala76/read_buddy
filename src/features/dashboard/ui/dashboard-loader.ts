@@ -45,7 +45,7 @@ export async function loadDashboardData() {
         viewedPage: pdfReadingStates.viewedPage,
       })
       .from(bookDocuments)
-      .innerJoin(
+      .leftJoin(
         pdfReadingStates,
         and(
           eq(pdfReadingStates.documentId, bookDocuments.id),
@@ -60,7 +60,14 @@ export async function loadDashboardData() {
         ),
       )
       .limit(1);
-    if (pdf[0]) active.pdfProgress = pdf[0];
+    const attachment = pdf[0];
+    if (attachment) {
+      active.documentFormat = "PDF";
+      const { pageCount, confirmedPage, viewedPage } = attachment;
+      if (pageCount !== null && confirmedPage !== null && viewedPage !== null) {
+        active.pdfProgress = { pageCount, confirmedPage, viewedPage };
+      }
+    }
   }
   if (db && bookViews.length) {
     const documents = await db

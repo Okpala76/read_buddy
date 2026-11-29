@@ -87,7 +87,7 @@ describe("offline page", () => {
     render(<OfflinePageContent />);
 
     expect(
-      screen.getByRole("heading", { name: "You're offline" }),
+      screen.getByRole("heading", { name: "We couldn't reach ReadOn" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/changes cannot be saved while you are offline/i),
