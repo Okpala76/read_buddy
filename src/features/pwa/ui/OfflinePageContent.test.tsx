@@ -42,10 +42,20 @@ it("checks the server before returning to the saved app screen", async () => {
   ).toBeDisabled();
 });
 it("keeps the user on the offline screen and allows retry on connection failure", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No connection")));
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockRejectedValue(
+        new Error("FetchEvent.respondWith received an error: no-response"),
+      ),
+  );
   render(<OfflinePageContent />);
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("No connection");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "ReadOn could not be reached",
+  );
+  expect(screen.getByRole("alert")).not.toHaveTextContent("FetchEvent");
   expect(navigate).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
 });

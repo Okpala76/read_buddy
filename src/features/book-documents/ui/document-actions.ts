@@ -110,6 +110,7 @@ export async function getDocumentDownload(input: unknown) {
       storageKey: bookDocuments.storageKey,
       contentType: bookDocuments.contentType,
       fileName: bookDocuments.originalFileName,
+      sizeBytes: bookDocuments.sizeBytes,
     })
     .from(bookDocuments)
     .where(
@@ -125,6 +126,7 @@ export async function getDocumentDownload(input: unknown) {
     url: createDownloadUrl(document.storageKey),
     contentType: document.contentType,
     fileName: document.fileName,
+    sizeBytes: document.sizeBytes,
     expiresInSeconds: 300,
   };
 }

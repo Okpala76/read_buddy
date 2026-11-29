@@ -15,21 +15,21 @@ export function OfflinePageContent() {
     setPending(true);
     setError("");
     setMessage("Checking your connection…");
+    let failureMessage =
+      "ReadOn could not be reached on this connection. Please try again.";
     try {
-      if (!navigator.onLine)
-        throw new Error(
-          "You’re still offline. Connect to Wi-Fi or mobile data, then try again.",
-        );
+      if (!navigator.onLine) {
+        failureMessage =
+          "Your device is offline. Connect to Wi-Fi or mobile data, then try again.";
+        throw new Error(failureMessage);
+      }
       const nonce = crypto.randomUUID();
       const response = await fetch(`/api/connection?nonce=${nonce}`, {
         cache: "no-store",
         credentials: "same-origin",
         signal: AbortSignal.timeout(8000),
       });
-      if (!response.ok)
-        throw new Error(
-          "ReadOn is not reachable yet. Please try again shortly.",
-        );
+      if (!response.ok) throw new Error(failureMessage);
       const data: unknown = await response.json();
       if (
         !data ||
@@ -38,10 +38,11 @@ export function OfflinePageContent() {
         data.reachable !== true ||
         !("nonce" in data) ||
         data.nonce !== nonce
-      )
-        throw new Error(
-          "Could not confirm a connection to ReadOn. Please try again.",
-        );
+      ) {
+        failureMessage =
+          "Could not confirm a connection to ReadOn. Please try again.";
+        throw new Error(failureMessage);
+      }
       if (!alive.current) return;
       setMessage("Connected. Returning to ReadOn…");
       let previous: string | null = null;
@@ -54,9 +55,9 @@ export function OfflinePageContent() {
     } catch (cause) {
       if (alive.current) {
         setError(
-          cause instanceof Error && cause.name !== "TimeoutError"
-            ? cause.message
-            : "The connection check timed out. Please try again.",
+          cause instanceof Error && cause.name === "TimeoutError"
+            ? "The connection check timed out. Please try again."
+            : failureMessage,
         );
         setMessage("");
         setPending(false);
@@ -90,11 +91,10 @@ export function OfflinePageContent() {
           id="offline-heading"
           className="text-card-foreground mt-6 text-3xl font-semibold tracking-tight"
         >
-          You&apos;re offline
+          We couldn&apos;t reach ReadOn
         </h1>
         <p className="text-muted-foreground mt-3 leading-7">
-          A small pause in your reading journey. Reconnect to continue with
-          ReadOn.
+          Check your connection and try again.
         </p>
         <p className="text-muted-foreground mt-3 text-sm">
           Changes cannot be saved while you are offline. Your previously saved

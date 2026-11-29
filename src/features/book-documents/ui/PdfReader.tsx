@@ -17,6 +17,7 @@ type PdfDocument = import("pdfjs-dist").PDFDocumentProxy;
 export function PdfReader({
   bookId,
   url,
+  pdfBytes,
   fileName,
   initialCompletedPage,
   isReading,
@@ -24,6 +25,7 @@ export function PdfReader({
 }: {
   bookId: string;
   url: string;
+  pdfBytes?: Uint8Array;
   fileName: string;
   initialCompletedPage: number;
   isReading: boolean;
@@ -69,15 +71,20 @@ export function PdfReader({
           import.meta.url,
         ).toString();
         if (cancelled) return;
-        task = pdfjs.getDocument({ url, withCredentials: false });
-        const document = await task.promise;
+        task = pdfjs.getDocument(
+          pdfBytes
+            ? { data: pdfBytes.slice() }
+            : { url, withCredentials: false },
+        );
+        const [document, progress] = await Promise.all([
+          task.promise,
+          getPdfReadingState({ bookId }),
+        ]);
         if (cancelled) {
           await document.destroy();
           return;
         }
         documentRef.current = document;
-        const progress = await getPdfReadingState({ bookId });
-        if (cancelled) return;
         setPageCount(document.numPages);
         setPhysicalPage(progress.physicalPage);
         if (progress.state) {
@@ -109,7 +116,7 @@ export function PdfReader({
       void task?.destroy();
       documentRef.current = null;
     };
-  }, [url, isReading, bookId]);
+  }, [url, pdfBytes, isReading, bookId]);
 
   useEffect(() => {
     const document = documentRef.current;

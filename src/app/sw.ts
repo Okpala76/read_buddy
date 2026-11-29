@@ -37,7 +37,9 @@ const serwist = new Serwist({
   runtimeCaching: [
     {
       matcher: ({ sameOrigin, url }) =>
-        sameOrigin && isSensitivePathname(url.pathname),
+        sameOrigin &&
+        url.pathname !== "/api/connection" &&
+        isSensitivePathname(url.pathname),
       handler: networkOnly,
     },
     {
