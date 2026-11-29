@@ -6,7 +6,9 @@ Use the existing Next.js App Router application on Vercel, PostgreSQL on the VPS
 
 ## Current infrastructure
 
-- Production origin: https://read-buddy.ogalandlord.com.ng
+- Production origin: https://www.readon.com.ng
+- Root domain: https://readon.com.ng (redirects to www)
+- Legacy origin remains allowed during migration: https://read-buddy.ogalandlord.com.ng
 - Development origin: http://localhost:3000
 - R2 public managed domain: disabled; no custom public domains.
 - R2 CORS: GET, HEAD, PUT for those two origins; Content-Type and Range request headers; ETag, Content-Length, Content-Range, Accept-Ranges response headers.
@@ -25,4 +27,4 @@ Use the existing Next.js App Router application on Vercel, PostgreSQL on the VPS
 
 ## Operational note
 
-R2 S3 API credentials are not created yet. Create a bucket-scoped token with only the necessary object permissions and configure it in Vercel's server-side environment. Never commit credentials. Update R2 CORS with the future ReadOn domain before DNS migration.
+The private bucket and browser CORS allow both ReadOn domains, the legacy origin, and existing development/preview origins. Keep bucket credentials in Vercel's server-side environment.
