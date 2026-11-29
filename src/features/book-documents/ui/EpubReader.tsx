@@ -44,6 +44,7 @@ export function EpubReader({
     [finished, setFinished] = useState(false),
     [busy, setBusy] = useState(false),
     [celebration, setCelebration] = useState<DailyCelebration | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   useEffect(() => {
     let stopped = false;
     let book: { destroy(): void } | null = null;
@@ -184,8 +185,10 @@ export function EpubReader({
       });
       setBaseline(Math.max(baseline, index));
       setClosing(false);
-      if (result.celebration) setCelebration(result.celebration);
-      else {
+      if (result.sessionId) {
+        setSessionId(result.sessionId);
+        setCelebration(result.celebration ?? null);
+      } else {
         router.refresh();
         onClose();
       }
@@ -199,7 +202,13 @@ export function EpubReader({
   }
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || closing || celebration)
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        closing ||
+        celebration ||
+        sessionId
+      )
         return;
       if (event.key === "Escape") requestClose();
       if (event.key === "ArrowRight") void rendition.current?.next();
@@ -302,9 +311,10 @@ export function EpubReader({
           </section>
         </div>
       )}
-      {celebration && (
+      {(sessionId || celebration) && (
         <DailyReadingCelebration
           celebration={celebration}
+          sessionId={sessionId ?? undefined}
           onDismiss={() => {
             router.refresh();
             onClose();

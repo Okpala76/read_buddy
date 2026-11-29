@@ -9,6 +9,7 @@ import { DrizzleReadingSessionRepository } from "@/features/reading/infrastructu
 import { ReadingPage } from "@/features/reading/ui/components/ReadingPage";
 import { toReadingSessionView } from "@/features/reading/ui/reading-session-view";
 import { requireAuth } from "@/lib/auth/server";
+import { findSessionNotes } from "@/features/reading/infrastructure/session-note-repository";
 
 export default async function SessionsPage() {
   const user = await requireAuth();
@@ -21,6 +22,10 @@ export default async function SessionsPage() {
   ]);
 
   const view = currentBook ? toBookView(currentBook) : null;
+  const notes = await findSessionNotes(
+    user.id,
+    recentSessions.map((session) => session.id),
+  );
   if (view && db) {
     const [epub] = await db
       .select({ id: bookDocuments.id })
@@ -44,7 +49,10 @@ export default async function SessionsPage() {
     <ReadingPage
       currentBook={view}
       dailyTarget={user.dailyPageTarget}
-      recentSessions={recentSessions.map(toReadingSessionView)}
+      recentSessions={recentSessions.map((session) => ({
+        ...toReadingSessionView(session),
+        note: notes[session.id] ?? "",
+      }))}
       timezone={user.timezone}
     />
   );

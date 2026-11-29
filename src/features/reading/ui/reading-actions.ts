@@ -66,6 +66,7 @@ export async function logReading(input: unknown) {
     source: "PHYSICAL",
   });
   return {
+    sessionId: result.session.id,
     celebration,
     pagesRead: result.session.pagesRead,
     newCurrentPage: result.newCurrentPage,

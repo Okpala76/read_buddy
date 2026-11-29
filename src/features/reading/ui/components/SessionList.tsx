@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import type { MoodValue } from "@/features/reading/domain";
 import { cn } from "@/lib/utils";
+import { SessionNoteEditor } from "./SessionNoteEditor";
 
 const moodLabels: Record<MoodValue, string> = {
   FOCUSED: "Focused",
@@ -26,6 +30,7 @@ export interface SessionData {
   source?: "PHYSICAL" | "PDF" | "EPUB";
   mood: MoodValue | null;
   readAt: Date;
+  note?: string;
 }
 
 interface SessionItemProps {
@@ -34,6 +39,7 @@ interface SessionItemProps {
 }
 
 export function SessionItem({ session, timezone }: SessionItemProps) {
+  const [note, setNote] = useState(session.note ?? "");
   return (
     <article className="border-border hover:bg-muted/50 rounded-lg border p-4 transition-colors">
       <div className="flex items-start justify-between gap-4">
@@ -94,6 +100,21 @@ export function SessionItem({ session, timezone }: SessionItemProps) {
           </div>
         </div>
       </div>
+      {note && (
+        <p className="text-foreground mt-4 text-sm whitespace-pre-wrap">
+          {note}
+        </p>
+      )}
+      <details className="mt-3">
+        <summary className="text-primary min-h-11 cursor-pointer py-3 text-sm font-medium">
+          {note ? "Edit private note" : "Add a private note"}
+        </summary>
+        <SessionNoteEditor
+          sessionId={session.id}
+          initialNote={note}
+          onSaved={setNote}
+        />
+      </details>
     </article>
   );
 }
@@ -161,7 +182,11 @@ export function SessionList({
   return (
     <div className="space-y-3">
       {sessions.map((session) => (
-        <SessionItem key={session.id} session={session} timezone={timezone} />
+        <SessionItem
+          key={`${session.id}:${session.note ?? ""}`}
+          session={session}
+          timezone={timezone}
+        />
       ))}
       {hasMore && onLoadMore && (
         <button

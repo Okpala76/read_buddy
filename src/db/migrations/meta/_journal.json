@@ -183,6 +183,13 @@
       "when": 1795966158839,
       "tag": "0025_buddy_nudge_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795967717509,
+      "tag": "0026_private_reading_notes",
+      "breakpoints": true
     }
   ]
 }

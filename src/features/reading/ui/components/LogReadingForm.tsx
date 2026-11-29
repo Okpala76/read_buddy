@@ -47,6 +47,7 @@ export function LogReadingForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [celebration, setCelebration] = useState<DailyCelebration | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   const maxPages = currentBook
     ? Math.max(0, currentBook.totalPages - currentBook.currentPage)
@@ -90,6 +91,7 @@ export function LogReadingForm({
       });
 
       setCelebration(result.celebration ?? null);
+      setSessionId(result.sessionId ?? null);
       setEndingPage("");
       setMood(null);
       setSuccess(
@@ -97,7 +99,7 @@ export function LogReadingForm({
           ? `${result.pagesRead} pages logged. You finished ${currentBook.title}.`
           : `${result.pagesRead} pages logged. You reached page ${result.newCurrentPage}.`,
       );
-      router.refresh();
+      if (!result.sessionId && !result.celebration) router.refresh();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Reading could not be saved.",
@@ -107,39 +109,55 @@ export function LogReadingForm({
     }
   }
 
+  const review =
+    sessionId || celebration ? (
+      <DailyReadingCelebration
+        celebration={celebration}
+        sessionId={sessionId ?? undefined}
+        onDismiss={() => {
+          setCelebration(null);
+          setSessionId(null);
+          router.refresh();
+        }}
+      />
+    ) : null;
+
   if (!currentBook) {
     return (
-      <section className="border-border bg-card rounded-2xl border p-6 shadow-sm sm:p-8">
-        {success && (
-          <div
-            className="bg-primary/10 text-primary motion-feedback-in mb-5 flex items-start gap-3 rounded-xl p-4 text-sm"
-            role="status"
-          >
-            <CheckCircle2
-              className="mt-0.5 size-5 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{success}</span>
-          </div>
-        )}
+      <>
+        {review}
+        <section className="border-border bg-card rounded-2xl border p-6 shadow-sm sm:p-8">
+          {success && (
+            <div
+              className="bg-primary/10 text-primary motion-feedback-in mb-5 flex items-start gap-3 rounded-xl p-4 text-sm"
+              role="status"
+            >
+              <CheckCircle2
+                className="mt-0.5 size-5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{success}</span>
+            </div>
+          )}
 
-        <div className="bg-primary/10 text-primary mb-5 grid size-12 place-items-center rounded-2xl">
-          <BookOpen className="size-6" aria-hidden="true" />
-        </div>
-        <h2 className="text-foreground text-xl font-semibold">
-          Choose a book before you log reading
-        </h2>
-        <p className="text-muted-foreground mt-2 max-w-xl">
-          Start a book from your library and it will become the active book for
-          your next reading session.
-        </p>
-        <Link
-          href="/books"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press mt-6 inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors"
-        >
-          Choose a book
-        </Link>
-      </section>
+          <div className="bg-primary/10 text-primary mb-5 grid size-12 place-items-center rounded-2xl">
+            <BookOpen className="size-6" aria-hidden="true" />
+          </div>
+          <h2 className="text-foreground text-xl font-semibold">
+            Choose a book before you log reading
+          </h2>
+          <p className="text-muted-foreground mt-2 max-w-xl">
+            Start a book from your library and it will become the active book
+            for your next reading session.
+          </p>
+          <Link
+            href="/books"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press mt-6 inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors"
+          >
+            Choose a book
+          </Link>
+        </section>
+      </>
     );
   }
 
@@ -150,12 +168,7 @@ export function LogReadingForm({
 
   return (
     <>
-      {celebration && (
-        <DailyReadingCelebration
-          celebration={celebration}
-          onDismiss={() => setCelebration(null)}
-        />
-      )}
+      {review}
       <section className="border-border bg-card overflow-hidden rounded-2xl border shadow-sm">
         <div className="border-border bg-muted/35 border-b p-5 sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

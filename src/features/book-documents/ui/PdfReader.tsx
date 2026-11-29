@@ -44,6 +44,7 @@ export function PdfReader({
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [celebration, setCelebration] = useState<DailyCelebration | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [page, setPage] = useState(Math.max(1, initialCompletedPage + 1));
   const [pageCount, setPageCount] = useState(0);
   const [width, setWidth] = useState(800);
@@ -241,12 +242,8 @@ export function PdfReader({
       );
       setConfirmedPage(saved.completedPage);
       setShowClose(false);
-      if (saved.celebration) {
-        setCelebration(saved.celebration);
-      } else {
-        router.refresh();
-        onClose();
-      }
+      setSessionId(saved.sessionId);
+      setCelebration(saved.celebration ?? null);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Reading could not be saved",
@@ -258,8 +255,13 @@ export function PdfReader({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (sessionId || celebration) return;
       if (event.key === "Escape") requestClose();
-      if (event.target instanceof HTMLInputElement) return;
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      )
+        return;
       if (event.key === "ArrowRight")
         setPage((p) => Math.min(pageCount || p, p + 1));
       if (event.key === "ArrowLeft") setPage((p) => Math.max(1, p - 1));
@@ -275,11 +277,13 @@ export function PdfReader({
       aria-label={`Read ${fileName}`}
       className="bg-background fixed inset-0 z-50 flex flex-col"
     >
-      {celebration && (
+      {(sessionId || celebration) && (
         <DailyReadingCelebration
           celebration={celebration}
+          sessionId={sessionId ?? undefined}
           onDismiss={() => {
             setCelebration(null);
+            setSessionId(null);
             router.refresh();
             onClose();
           }}
