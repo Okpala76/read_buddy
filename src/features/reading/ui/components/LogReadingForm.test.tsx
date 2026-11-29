@@ -181,3 +181,46 @@ describe("LogReadingForm", () => {
     expect(await screen.findByText(/You finished A Long Read/)).toBeVisible();
   });
 });
+
+vi.mock("@/features/reading/ui/session-note-actions", () => ({
+  saveReadingNote: vi.fn(async ({ content }: { content: string }) => ({
+    content: content.trim(),
+  })),
+}));
+
+it("keeps notes and nudges available after a later manual session, even when the book completes", async () => {
+  vi.clearAllMocks();
+  logReadingMock.mockResolvedValueOnce({
+    sessionId: book.id,
+    pagesRead: 215,
+    newCurrentPage: 300,
+    wasCompleted: true,
+    celebration: null,
+  });
+  const { rerender } = render(
+    <LogReadingForm currentBook={book} dailyTarget={20} />,
+  );
+  fireEvent.change(screen.getByLabelText("What page did you stop at?"), {
+    target: { value: "300" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Log reading and finish book" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Reading session saved" }),
+  ).toBeVisible();
+  expect(refreshMock).not.toHaveBeenCalled();
+  rerender(<LogReadingForm currentBook={null} dailyTarget={20} />);
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "The main idea was courage." },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save note" }));
+  expect(
+    await screen.findByText("Note saved. Only you can see it."),
+  ).toBeVisible();
+  expect(logReadingMock).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole("button", { name: "Nudge my buddies" }));
+  expect(await screen.findByText(/Encouraged 1 buddy/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Maybe later" }));
+  expect(refreshMock).toHaveBeenCalledOnce();
+});

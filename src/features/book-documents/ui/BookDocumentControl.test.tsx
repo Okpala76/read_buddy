@@ -95,3 +95,9 @@ it("recovers a stale attachment with a helpful message and an attach action", as
     screen.queryByRole("button", { name: "Open PDF" }),
   ).not.toBeInTheDocument();
 });
+
+vi.mock("@/features/reading/ui/session-note-actions", () => ({
+  saveReadingNote: vi.fn(async ({ content }: { content: string }) => ({
+    content: content.trim(),
+  })),
+}));

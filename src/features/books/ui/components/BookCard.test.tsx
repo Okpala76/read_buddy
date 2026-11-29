@@ -232,3 +232,9 @@ describe("BookCard", () => {
     );
   });
 });
+
+vi.mock("@/features/reading/ui/session-note-actions", () => ({
+  saveReadingNote: vi.fn(async ({ content }: { content: string }) => ({
+    content: content.trim(),
+  })),
+}));

@@ -167,3 +167,4 @@ jobs:
           src/features/book-documents/infrastructure/digital-book-repository.integration.test.ts
           src/features/book-documents/infrastructure/epub-reading-repository.integration.test.ts
           src/features/leaderboard/infrastructure/drizzle-leaderboard-repository.integration.test.ts
+          src/features/reading/infrastructure/session-note-repository.integration.test.ts

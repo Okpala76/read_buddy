@@ -41,7 +41,7 @@ function* csvRows(text) {
 
 async function fetchCatalog() {
   const response = await fetch(
-    "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv",
+    "https://gutenberg.pglaf.org/cache/epub/feeds/pg_catalog.csv",
     { signal: AbortSignal.timeout(90_000) },
   );
   if (!response.ok || !response.body) throw Error("Catalog download failed");
@@ -90,15 +90,15 @@ function booksFromCsv(text) {
 
 async function epubAvailable(id) {
   // No third-party or user-controlled hostnames; bounded, read-only probes.
-  const url = "https://www.gutenberg.org/ebooks/" + id + ".epub3.images";
+  const url = `https://gutenberg.pglaf.org/cache/epub/${id}/pg${id}-images-3.epub`;
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(10_000),
-      redirect: "follow",
+      redirect: "error",
       headers: { Range: "bytes=0-3" },
     });
     if (res.status !== 200 && res.status !== 206) return null;
-    if (new URL(res.url).hostname !== "www.gutenberg.org") return null;
+    if (new URL(res.url).hostname !== "gutenberg.pglaf.org") return null;
     const reader = res.body?.getReader();
     if (!reader) return null;
     const part = await reader.read();

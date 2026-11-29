@@ -13,11 +13,16 @@ import {
   getGutenbergCatalogBook,
   searchGutenbergCatalog,
 } from "@/features/books/infrastructure/gutenberg-catalog";
-import { createUploadUrl } from "@/features/book-documents/infrastructure/r2-objects";
+import {
+  createUploadUrl,
+  deleteDocument,
+} from "@/features/book-documents/infrastructure/r2-objects";
+import {
+  CatalogEpubUnavailable,
+  downloadCatalogEpub,
+} from "../infrastructure/catalog-epub-download";
 import { requireAuth } from "@/lib/auth/server";
 
-const initialCatalogIds = { min: 1, max: 25 };
-const MAX_EPUB_SIZE = 20 * 1024 * 1024;
 const EPUB_TYPE = "application/epub+zip";
 
 function database() {
@@ -47,59 +52,11 @@ export async function searchFreeBooks(input: unknown) {
   }
 }
 
-async function downloadVerifiedEpub(url: string) {
-  const requested = new URL(url);
-  if (
-    requested.protocol !== "https:" ||
-    requested.hostname !== "www.gutenberg.org" ||
-    !/^\/ebooks\/[1-9]\d*\.epub3\.images$/.test(requested.pathname)
-  ) {
-    throw new Error("Catalog EPUB URL is not trusted");
-  }
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(25_000),
-    redirect: "follow",
-    cache: "no-store",
-  });
-  if (
-    !response.ok ||
-    !response.body ||
-    new URL(response.url).hostname !== "www.gutenberg.org"
-  ) {
-    throw new Error("EPUB download is unavailable");
-  }
-  const declaredLength = Number(response.headers.get("content-length") || "0");
-  if (declaredLength > MAX_EPUB_SIZE) throw new Error("EPUB is too large");
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  const reader = response.body.getReader();
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      if (length > MAX_EPUB_SIZE) throw new Error("EPUB exceeds 20 MB");
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = Buffer.concat(chunks, length);
-  if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
-    throw new Error("EPUB content is not a valid ZIP archive");
-  }
-  return bytes;
-}
-
 export async function addFreeBook(input: unknown) {
   const user = await requireAuth();
   const { gutenbergId } = z
     .object({
-      gutenbergId: z
-        .number()
-        .int()
-        .min(initialCatalogIds.min)
-        .max(initialCatalogIds.max),
+      gutenbergId: z.number().int().min(1).max(2147483647),
     })
     .parse(input);
   const book = await getGutenbergCatalogBook(gutenbergId);
@@ -121,8 +78,10 @@ export async function addFreeBook(input: unknown) {
   }
 
   let createdId: string | null = null;
+  let storageKey: string | null = null;
+  let attached = false;
   try {
-    const epub = await downloadVerifiedEpub(book.epubUrl);
+    const epub = await downloadCatalogEpub(book);
     // EPUB uses CFI positions, not paper edition page counts.
     // A nonzero placeholder maintains existing physical-book constraints.
     const created = await new CreateBookUseCase(repo).execute(user.id, {
@@ -132,7 +91,7 @@ export async function addFreeBook(input: unknown) {
       startNow: false,
     });
     createdId = created.id;
-    const storageKey = `users/${user.id}/books/${created.id}/${randomUUID()}.epub`;
+    storageKey = `users/${user.id}/books/${created.id}/${randomUUID()}.epub`;
     const request = createUploadUrl(storageKey, EPUB_TYPE);
     const upload = await fetch(request.url, {
       method: "PUT",
@@ -152,21 +111,34 @@ export async function addFreeBook(input: unknown) {
         contentType: EPUB_TYPE,
         sizeBytes: epub.byteLength,
       });
-    revalidatePath("/books");
-    revalidatePath("/dashboard");
-    return { ok: true as const, title: book.title };
+    attached = true;
   } catch (error) {
-    if (createdId) {
+    if (createdId && !attached) {
       try {
         await repo.delete(createdId, user.id);
       } catch (cleanupError) {
         console.error("Failed to clean up book", cleanupError);
       }
     }
-    console.error("Adding Gutenberg EPUB failed", error);
+    if (storageKey && !attached) {
+      try {
+        await deleteDocument(storageKey);
+      } catch {
+        console.error("Could not remove an unused free-book upload");
+      }
+    }
+    console.error("Adding Gutenberg EPUB failed", {
+      stage: createdId ? "ATTACH" : "DOWNLOAD",
+    });
     return {
       ok: false as const,
-      error: "Could not download and attach this EPUB. Try again.",
+      error:
+        error instanceof CatalogEpubUnavailable
+          ? error.message
+          : "Could not attach this EPUB. Try again.",
     };
   }
+  revalidatePath("/books");
+  revalidatePath("/dashboard");
+  return { ok: true as const, title: book.title };
 }

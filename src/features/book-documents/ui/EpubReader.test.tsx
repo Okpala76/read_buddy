@@ -122,3 +122,42 @@ it("confirms only the completed locations when finishing a session", async () =>
   );
   expect(close).toHaveBeenCalled();
 });
+
+vi.mock("@/features/reading/ui/session-note-actions", () => ({
+  saveReadingNote: vi.fn(async ({ content }: { content: string }) => ({
+    content: content.trim(),
+  })),
+}));
+it("offers a private note and buddy nudge after saving a later EPUB session", async () => {
+  m.complete.mockResolvedValue({
+    sessionId: crypto.randomUUID(),
+    celebration: null,
+  });
+  const close = vi.fn();
+  render(
+    <EpubReader
+      bookId={crypto.randomUUID()}
+      url="https://example.test/book"
+      fileName="Book"
+      isReading
+      onClose={close}
+    />,
+  );
+  await screen.findByText(/Location 1 of 100/);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  await screen.findByText(/Location 60 of 100/);
+  fireEvent.click(screen.getByRole("button", { name: "Finish / Close" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Save reading and close" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Reading session saved" }),
+  ).toBeVisible();
+  expect(screen.getByRole("textbox")).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Nudge my buddies" }),
+  ).toBeEnabled();
+  expect(close).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Maybe later" }));
+  expect(close).toHaveBeenCalledOnce();
+});
