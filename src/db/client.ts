@@ -31,7 +31,7 @@ function createPool() {
       : {
           rejectUnauthorized: env.DATABASE_SSL === "verify-full",
           ...(env.DATABASE_CA_CERT
-            ? { ca: env.DATABASE_CA_CERT.replaceAll("\\\\n", "\\n") }
+            ? { ca: env.DATABASE_CA_CERT.replaceAll("\\n", "\n") }
             : {}),
         };
 
