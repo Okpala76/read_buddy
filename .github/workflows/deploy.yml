@@ -31,6 +31,7 @@ concurrency:
 jobs:
   release:
     name: Production release
+    if: false # Paused until the Aiven production cutover is configured.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
