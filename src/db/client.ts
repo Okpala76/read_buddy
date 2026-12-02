@@ -12,17 +12,16 @@ function createPool() {
   }
 
   const connectionUrl = new URL(env.DATABASE_URL);
-  // Preserve pg 8's strict behavior without its deprecated sslmode=require alias.
-  if (connectionUrl.searchParams.get("sslmode") === "require") {
-    connectionUrl.searchParams.set("sslmode", "verify-full");
-  }
+  // Keep TLS configuration in Pool.ssl. node-postgres can replace that object
+  // with sslmode settings parsed from the connection string, which drops CA.
+  connectionUrl.searchParams.delete("sslmode");
 
   console.info("Database pool configured", {
     host: connectionUrl.hostname,
     port: connectionUrl.port || "5432",
     database: connectionUrl.pathname.slice(1),
     user: decodeURIComponent(connectionUrl.username),
-    sslMode: connectionUrl.searchParams.get("sslmode") ?? env.DATABASE_SSL,
+    sslMode: env.DATABASE_SSL,
     poolMax: env.DATABASE_POOL_MAX,
   });
 
