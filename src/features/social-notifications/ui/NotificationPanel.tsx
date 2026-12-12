@@ -23,6 +23,7 @@ import {
   getNotificationCenter,
 } from "./notification-actions";
 export function NotificationPanel() {
+  const [dismissed, setDismissed] = useState("");
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<PanelData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -115,8 +116,45 @@ export function NotificationPanel() {
       setPending(false);
     }
   }
+  const invites = data?.invitations;
+  const key = invites ? invites.friends + "-" + invites.buddies : "";
   return (
     <>
+      {invites && dismissed !== key && !open && !alert && (
+        <aside
+          aria-label="Pending invitations"
+          className="motion-feedback-in bg-card border-border fixed inset-x-3 top-20 z-40 flex items-center gap-3 rounded-2xl border p-4 shadow-lg sm:right-6 sm:left-auto sm:max-w-sm"
+        >
+          <div className="flex-1">
+            <p role="status" className="text-sm font-semibold">
+              {[
+                invites.friends
+                  ? invites.friends +
+                    " friend request" +
+                    (invites.friends === 1 ? "" : "s")
+                  : "",
+                invites.buddies
+                  ? invites.buddies +
+                    " streak buddy invitation" +
+                    (invites.buddies === 1 ? "" : "s")
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <Link
+              className="text-primary inline-flex min-h-11 items-center text-sm font-bold underline"
+              href="/friends"
+              onClick={() => setDismissed(key)}
+            >
+              Review invitations
+            </Link>
+          </div>
+          <Button variant="ghost" onClick={() => setDismissed(key)}>
+            Later
+          </Button>
+        </aside>
+      )}
       {alert && (
         <div
           role="status"

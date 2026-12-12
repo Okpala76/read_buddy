@@ -26,13 +26,18 @@ export async function readPanel(
   limit = 50,
 ): Promise<PanelData> {
   const result = await database().execute(
-    sql`with activity as (${withReceipts(userId)}) select (select count(*)::integer from activity where effective_read_at is null) unread_count,coalesce((select json_agg(page order by page.created_at desc,page.kind,page.id) from (select * from activity order by created_at desc,kind,id limit ${limit + 1}) page),'[]'::json) items`,
+    sql`with activity as (${withReceipts(userId)}) select (select count(*)::integer from activity where kind='FRIEND_INVITE') friends,(select count(*)::integer from activity where kind='STREAK_INVITE') buddies,(select count(*)::integer from activity where effective_read_at is null) unread_count,coalesce((select json_agg(page order by page.created_at desc,page.kind,page.id) from (select * from activity order by created_at desc,kind,id limit ${limit + 1}) page),'[]'::json) items`,
   );
   const row = result.rows[0] as {
+    friends: number;
+    buddies: number;
     unread_count: number;
     items: Record<string, unknown>[];
   };
   return {
+    ...(row.friends || row.buddies
+      ? { invitations: { friends: row.friends, buddies: row.buddies } }
+      : {}),
     unreadCount: row.unread_count,
     hasMore: row.items.length > limit,
     items: row.items.slice(0, limit).map((r) => ({

@@ -86,6 +86,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         }),
       );
       const data = await repo.readPanel(b, 50);
+      expect(data.invitations?.friends).toBe(80);
       expect(data.items).toHaveLength(50);
       expect(data.unreadCount).toBe(80);
       expect(data.hasMore).toBe(true);
@@ -110,6 +111,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       expect((await repo.readPanel(a)).items).toEqual([]);
       expect((await repo.readPanel(x)).items).toEqual([]);
       await repo.markPanelItemRead(b, f.id, "FRIEND_INVITE");
+      expect((await repo.readPanel(b)).invitations?.friends).toBe(1);
       expect((await repo.readPanel(b)).unreadCount).toBe(0);
       await db
         .update(readingFriends)
@@ -120,6 +122,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         .values({ friendshipId: f.id, invitedByUserId: a, status: "PENDING" })
         .returning();
       data = await repo.readPanel(b);
+      expect(data.invitations).toEqual({ friends: 0, buddies: 1 });
       expect(data.items).toEqual([
         expect.objectContaining({ kind: "STREAK_INVITE", id: p.id }),
       ]);

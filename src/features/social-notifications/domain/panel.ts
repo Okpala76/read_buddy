@@ -11,6 +11,7 @@ export const panelKinds = [
 export type PanelKind = (typeof panelKinds)[number];
 export type PanelItem = Omit<NotificationView, "kind"> & { kind: PanelKind };
 export type PanelData = {
+  invitations?: { friends: number; buddies: number };
   items: PanelItem[];
   unreadCount: number;
   hasMore: boolean;

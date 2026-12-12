@@ -1,13 +1,13 @@
 # ReadOn upgrade
 
-5/8 verified on dev/readon-eight. Production excluded.
+6/8 verified on dev/readon-eight. Production excluded.
 
 - [x] Physical copy and logs
 - [x] Design skill
 - [x] Book cards
 - [x] Post-reading screens
 - [x] Reminder delivery
-- [ ] Pending invitations
+- [x] Pending invitations
 - [ ] Responsive design
 - [ ] Regression suite
 
@@ -20,3 +20,5 @@
 4. Split celebration, note and buddy steps. Passed 13 reading flow tests.
 
 5. Keep routine reminders out of the inbox. Passed 66 notification and delivery tests.
+
+6. Surface pending invitations on launch. Passed seven panel and database tests.
