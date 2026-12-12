@@ -1,6 +1,6 @@
 # ReadOn upgrade
 
-6/8 verified on dev/readon-eight. Production excluded.
+7/8 verified on dev/readon-eight. Production excluded.
 
 - [x] Physical copy and logs
 - [x] Design skill
@@ -8,7 +8,7 @@
 - [x] Post-reading screens
 - [x] Reminder delivery
 - [x] Pending invitations
-- [ ] Responsive design
+- [x] Responsive design
 - [ ] Regression suite
 
 1. Attach physical editions to PDFs. Passed 28 targeted tests and typecheck.
@@ -22,3 +22,5 @@
 5. Keep routine reminders out of the inbox. Passed 66 notification and delivery tests.
 
 6. Surface pending invitations on launch. Passed seven panel and database tests.
+
+7. Refresh shared layout, navigation and controls. Passed 19 UI tests and typecheck.

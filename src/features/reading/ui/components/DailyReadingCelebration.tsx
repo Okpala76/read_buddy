@@ -79,10 +79,7 @@ export function DailyReadingCelebration({
           >
             <X className="size-5" />
           </button>
-          <div
-            key={step}
-            className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 space-y-5"
-          >
+          <div key={step} className="motion-feedback-in space-y-5">
             <div aria-hidden className="mx-auto flex w-1/2 gap-1">
               {[
                 ...(celebration ? ["streak"] : []),

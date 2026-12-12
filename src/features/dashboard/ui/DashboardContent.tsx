@@ -142,7 +142,7 @@ export function DashboardContent({
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {currentBook.documentFormat === "PDF" ? (
                   <ContinuePdfButton
                     key={currentBook.id}
@@ -160,6 +160,14 @@ export function DashboardContent({
                       : "Log reading"}
                   </Link>
                 )}
+                {currentBook.documentFormat === "PDF" && (
+                  <Link
+                    href="/sessions"
+                    className="motion-press bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold"
+                  >
+                    Log physical pages
+                  </Link>
+                )}
                 <Link
                   href="/books"
                   className="border-border bg-background hover:bg-muted motion-press inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-colors"
@@ -170,7 +178,7 @@ export function DashboardContent({
               </div>
             </div>
 
-            <div className="bg-muted/45 border-border border-t p-5 sm:p-7 lg:border-t-0 lg:border-l lg:p-8">
+            <div className="bg-secondary border-border border-t p-5 sm:p-7 lg:border-t-0 lg:border-l lg:p-8">
               <div>
                 <div className="flex items-center justify-between gap-4">
                   <div>

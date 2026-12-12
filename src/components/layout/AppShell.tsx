@@ -1,5 +1,6 @@
 "use client";
 
+import { QuickNav } from "./QuickNav";
 import { type ReactNode, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
@@ -58,15 +59,26 @@ export function AppShell({
     <PwaInstallProvider>
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <PushSubscriptionReconciler vapidPublicKey={vapidPublicKey} />
-        <div className="bg-background min-h-svh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="readon-shell bg-background min-h-svh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <a
+            className="focus:bg-card sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:p-3"
+            href="#main-content"
+          >
+            Skip to content
+          </a>
           <Sidebar />
           <div className="min-w-0">
             <Header currentStreak={currentStreak} />
-            <main className="mx-auto w-full max-w-7xl min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="mx-auto w-full max-w-7xl min-w-0 px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8"
+            >
               <InstallAppBanner />
               {children}
             </main>
           </div>
+          <QuickNav pathname={pathname} />
           <MobileNav onNavigate={() => setMobileNavOpen(false)} />
         </div>
       </Sheet>
