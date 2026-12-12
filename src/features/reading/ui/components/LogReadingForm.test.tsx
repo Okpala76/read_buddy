@@ -80,8 +80,9 @@ describe("LogReadingForm", () => {
     expect(refreshMock).toHaveBeenCalledOnce();
   });
 
-  it("shows first-day celebration and allows Maybe later", async () => {
+  it("separates first-day celebration, optional note and nudge", async () => {
     logReadingMock.mockResolvedValueOnce({
+      sessionId: book.id,
       pagesRead: 15,
       newCurrentPage: 100,
       wasCompleted: false,
@@ -101,6 +102,13 @@ describe("LogReadingForm", () => {
       await screen.findByRole("dialog", { name: "Daily reading celebration" }),
     ).toBeVisible();
     expect(screen.getByText(/3-day reading streak/)).toBeVisible();
+    expect(screen.queryByText("Nudge my buddies")).toBeNull();
+    fireEvent.click(screen.getByText("Continue"));
+    expect(screen.getByRole("textbox")).toBeVisible();
+    expect(screen.queryByText(/3-day reading streak/)).toBeNull();
+    expect(screen.queryByText("Nudge my buddies")).toBeNull();
+    fireEvent.click(screen.getByText("Skip note"));
+    expect(screen.queryByRole("textbox")).toBeNull();
     expect(
       screen.getByRole("button", { name: /Nudge my buddies/ }),
     ).toBeEnabled();
@@ -127,6 +135,7 @@ describe("LogReadingForm", () => {
       target: { value: "100" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save page 100" }));
+    fireEvent.click(await screen.findByText("Continue"));
     fireEvent.click(
       await screen.findByRole("button", { name: "Nudge my buddies" }),
     );
@@ -219,8 +228,9 @@ it("keeps notes and nudges available after a later manual session, even when the
     await screen.findByText("Note saved. Only you can see it."),
   ).toBeVisible();
   expect(logReadingMock).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByText("Continue"));
   fireEvent.click(screen.getByRole("button", { name: "Nudge my buddies" }));
   expect(await screen.findByText(/Encouraged 1 buddy/)).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Maybe later" }));
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
   expect(refreshMock).toHaveBeenCalledOnce();
 });

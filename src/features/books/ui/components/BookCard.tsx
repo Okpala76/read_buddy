@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import {
+  attachPhysicalCopy,
   deleteBook,
   reopenCompletedBook,
   requeueBook,
@@ -55,11 +56,12 @@ export function BookCard({
   const [undoOpen, setUndoOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const undoPageId = useId();
 
   const remainingPages = Math.max(0, book.totalPages - book.currentPage);
   const isEpub = book.epubProgress !== undefined;
-  const isPdf = book.pdfProgress !== undefined;
+  const isPdf = book.documentFormat === "PDF" || book.pdfProgress !== undefined;
   const shownPercent = isEpub
     ? (book.epubProgress?.progressPercent ?? 0)
     : overallConfirmedProgress(book, book.pdfProgress);
@@ -132,14 +134,15 @@ export function BookCard({
   return (
     <article
       className={cn(
-        "border-border bg-card rounded-2xl border p-4 sm:p-5",
-        isCurrentReading && "border-primary/30 bg-primary/5",
+        "border-border bg-card rounded-2xl border p-4 shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md sm:p-5",
+        (isCurrentReading || book.status === BookStatus.READING) &&
+          "border-primary/30 bg-primary/5",
       )}
     >
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-4">
         <div
           className={cn(
-            "grid size-12 shrink-0 place-items-center rounded-xl",
+            "border-primary/30 grid h-16 w-11 shrink-0 place-items-center rounded-xl border-l-4 shadow-sm",
             isCurrentReading
               ? "bg-primary text-primary-foreground"
               : "bg-muted text-muted-foreground",
@@ -154,28 +157,30 @@ export function BookCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-foreground min-w-0 truncate font-semibold">
+            <h3 className="text-foreground min-w-0 text-lg font-bold break-words">
               {book.title}
             </h3>
-            <span className="text-muted-foreground text-xs font-medium">
+            <span className="bg-secondary text-secondary-foreground rounded-full px-2 py-1 text-xs font-medium">
               {statusLabel}
             </span>
           </div>
-          <p className="text-muted-foreground mt-0.5 truncate text-sm">
+          <p className="text-muted-foreground mt-0.5 text-sm break-words">
             {book.author}
           </p>
 
           <div className="mt-4">
-            <div className="mb-2 flex items-center justify-between gap-4 text-xs">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
               <span className="text-muted-foreground">
                 {isEpub
                   ? book.epubProgress?.locationIndex &&
                     book.epubProgress?.locationTotal
                     ? `Location ${book.epubProgress.locationIndex} of ${book.epubProgress.locationTotal}`
                     : "EPUB · Ready to read"
-                  : isPdf
-                    ? `PDF ${book.pdfProgress!.confirmedPage} of ${book.pdfProgress!.pageCount} pages`
-                    : `${book.currentPage} of ${book.totalPages} pages`}
+                  : book.pdfProgress
+                    ? `PDF ${book.pdfProgress.confirmedPage} of ${book.pdfProgress.pageCount} pages`
+                    : isPdf
+                      ? "PDF · Ready to read"
+                      : `${book.currentPage} of ${book.totalPages} pages`}
               </span>
               <span className="text-muted-foreground">
                 {shownPercent}% overall complete
@@ -218,10 +223,71 @@ export function BookCard({
 
           {isPdf && (
             <p className="text-muted-foreground mt-2 text-xs">
-              Physical edition: {book.currentPage} of {book.totalPages} pages.
-              PDF progress is tracked separately. Overall progress uses the
-              furthest confirmed percentage.
+              Print page {book.currentPage} of {book.totalPages}. PDF progress
+              is tracked separately. Overall progress uses the furthest
+              confirmed percentage.
             </p>
+          )}
+          {isPdf && book.status !== BookStatus.COMPLETED && (
+            <details className="mt-3 text-sm">
+              <summary className="text-primary cursor-pointer py-2 font-semibold">
+                Set up physical copy
+              </summary>
+              <form
+                key={book.totalPages + "-" + book.currentPage}
+                className="grid gap-3"
+                onChange={() => setSaved(false)}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const fields = new FormData(event.currentTarget);
+                  handleAction(async () => {
+                    await attachPhysicalCopy({
+                      bookId: book.id,
+                      firstPage: Number(fields.get("first")),
+                      lastPage: Number(fields.get("last")),
+                      expectedPage: book.currentPage,
+                      expectedTotal: book.totalPages,
+                    });
+                    setSaved(true);
+                  });
+                }}
+              >
+                <p>
+                  Choose the next page to read. Earlier pages won’t earn streak
+                  credit. Your PDF stays unchanged.
+                </p>
+                <label>
+                  Next physical page
+                  <Input
+                    name="first"
+                    type="number"
+                    min={1}
+                    required
+                    readOnly={book.currentPage > 0}
+                    defaultValue={book.currentPage + 1}
+                  />
+                </label>
+                <label>
+                  Final physical page
+                  <Input
+                    name="last"
+                    type="number"
+                    min={book.currentPage + 1}
+                    required
+                    defaultValue={book.totalPages}
+                  />
+                </label>
+                <Button disabled={isPending}>Save physical copy</Button>
+                {saved && (
+                  <p role="status">
+                    Saved.{" "}
+                    {book.status === BookStatus.READING
+                      ? "Use Log reading for your print edition."
+                      : "Start reading to log pages."}
+                  </p>
+                )}
+              </form>
+            </details>
           )}
           <BookDocumentControl
             bookId={book.id}
@@ -237,7 +303,7 @@ export function BookCard({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:flex-nowrap sm:justify-end">
+        <div className="col-span-2 flex flex-wrap items-center gap-2 border-t pt-3 [&>:first-child]:grow sm:[&>:first-child]:grow-0">
           {book.status === BookStatus.READING && (
             <>
               {!isEpub && (
@@ -246,7 +312,7 @@ export function BookCard({
                   className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors"
                 >
                   <BookOpen className="size-4" aria-hidden="true" />
-                  Log reading
+                  {isPdf ? "Log physical pages" : "Log reading"}
                 </Link>
               )}
               <button

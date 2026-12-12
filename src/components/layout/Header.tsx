@@ -12,7 +12,7 @@ export function Header({ currentStreak }: { currentStreak: number }) {
 
   return (
     <header className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-40 h-16 w-full border-b backdrop-blur">
-      <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-full items-center justify-between gap-1 px-2 sm:gap-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2">
           <SheetTrigger asChild>
             <button
@@ -26,7 +26,7 @@ export function Header({ currentStreak }: { currentStreak: number }) {
 
           <Link
             href="/dashboard"
-            className="flex min-w-0 items-center gap-2 lg:hidden"
+            className="hidden min-w-0 items-center gap-2 min-[375px]:flex lg:hidden"
           >
             <BookOpen
               className="text-primary size-6 shrink-0"
@@ -49,7 +49,9 @@ export function Header({ currentStreak }: { currentStreak: number }) {
               <span className="text-streak hidden text-[11px] font-semibold tracking-wide uppercase sm:inline">
                 Streak
               </span>
-              <span className="text-sm font-semibold">{streakLabel}</span>
+              <span className="text-sm font-semibold whitespace-nowrap tabular-nums">
+                {streakLabel}
+              </span>
             </span>
           </Link>
         </div>

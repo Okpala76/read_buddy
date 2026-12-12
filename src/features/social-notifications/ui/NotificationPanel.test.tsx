@@ -89,3 +89,22 @@ it("reports failures and lets the reader retry", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
   expect(await screen.findByText(/Reader is cheering/)).toBeVisible();
 });
+
+it("surfaces pending requests on launch even when read, without acting on them", async () => {
+  mocks.read.mockResolvedValue({
+    items: [],
+    unreadCount: 0,
+    hasMore: false,
+    invitations: { friends: 2, buddies: 1 },
+  });
+  render(<NotificationPanel />);
+  expect(
+    await screen.findByText("2 friend requests · 1 streak buddy invitation"),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("link", { name: "Review invitations" }),
+  ).toHaveAttribute("href", "/friends");
+  fireEvent.click(screen.getByText("Later"));
+  expect(screen.queryByText("Review invitations")).toBeNull();
+  expect(mocks.change).not.toHaveBeenCalled();
+});

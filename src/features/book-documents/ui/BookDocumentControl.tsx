@@ -124,9 +124,9 @@ export function BookDocumentControl({
             type="button"
             disabled={busy}
             onClick={() => void openDocument()}
-            className="text-primary text-xs font-medium underline disabled:opacity-50"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press min-h-11 rounded-xl px-5 text-sm font-semibold disabled:opacity-50"
           >
-            Open {format}
+            {busy ? "Opening…" : "Open " + format}
           </button>
         )}
         {message && (

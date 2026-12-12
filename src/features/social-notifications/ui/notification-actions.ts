@@ -5,7 +5,6 @@ import { requireAuth } from "@/lib/auth/server";
 import { reactions } from "../domain/notification";
 import { panelKinds } from "../domain/panel";
 import {
-  ensureReadingReminder,
   markPanelItemRead,
   readPanel,
 } from "../infrastructure/panel-repository";
@@ -15,7 +14,6 @@ export async function getNotificationCenter(input: unknown = {}) {
   const { limit } = z
     .object({ limit: z.number().int().min(1).max(500).default(50) })
     .parse(input);
-  await ensureReadingReminder(user);
   return readPanel(user.id, limit);
 }
 export async function changeNotification(input: unknown) {

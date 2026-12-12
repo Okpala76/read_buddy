@@ -2,7 +2,6 @@ import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   read: vi.fn(),
-  ensure: vi.fn(),
   mark: vi.fn(),
   react: vi.fn(),
 }));
@@ -10,7 +9,6 @@ vi.mock("@/lib/auth/server", () => ({ requireAuth: mocks.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../infrastructure/panel-repository", () => ({
   readPanel: mocks.read,
-  ensureReadingReminder: mocks.ensure,
   markPanelItemRead: mocks.mark,
 }));
 vi.mock("../infrastructure/notification-repository", () => ({
@@ -59,8 +57,7 @@ it("uses the authenticated owner for read state and reactions", async () => {
     changeNotification({ id, kind: "MILESTONE", reaction: "👏" }),
   ).rejects.toThrow("Only received");
 });
-it("loads the scoped panel after materializing due reading activity", async () => {
+it("loads the scoped panel without creating reminder activity", async () => {
   await getNotificationCenter({ limit: 100 });
-  expect(mocks.ensure).toHaveBeenCalledWith({ id: "viewer", timezone: "UTC" });
   expect(mocks.read).toHaveBeenCalledWith("viewer", 100);
 });

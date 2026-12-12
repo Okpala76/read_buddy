@@ -7,9 +7,11 @@ export function SessionNoteEditor({
   sessionId,
   initialNote = "",
   onSaved,
+  onContinue,
 }: {
   sessionId: string;
   initialNote?: string;
+  onContinue?: () => void;
   onSaved?: (content: string) => void;
 }) {
   const id = useId();
@@ -49,6 +51,7 @@ export function SessionNoteEditor({
       </label>
       <textarea
         id={id}
+        disabled={busy}
         value={content}
         onChange={(event) => {
           setContent(event.target.value);
@@ -70,6 +73,16 @@ export function SessionNoteEditor({
       >
         {busy ? "Saving note…" : "Save note"}
       </button>
+      {onContinue && (
+        <button
+          type="button"
+          disabled={busy || content.trim() !== saved}
+          className="bg-primary text-primary-foreground motion-press min-h-12 w-full rounded-xl font-semibold disabled:opacity-50"
+          onClick={onContinue}
+        >
+          {saved ? "Continue" : "Skip note"}
+        </button>
+      )}
       {notice && (
         <p role="status" className="text-primary text-sm">
           {notice}
