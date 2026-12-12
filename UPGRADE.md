@@ -1,12 +1,12 @@
 # ReadOn upgrade
 
-4/8 verified on dev/readon-eight. Production excluded.
+5/8 verified on dev/readon-eight. Production excluded.
 
 - [x] Physical copy and logs
 - [x] Design skill
 - [x] Book cards
 - [x] Post-reading screens
-- [ ] Reminder delivery
+- [x] Reminder delivery
 - [ ] Pending invitations
 - [ ] Responsive design
 - [ ] Regression suite
@@ -18,3 +18,5 @@
 3. Promote reading actions on responsive book cards. Passed 14 tests.
 
 4. Split celebration, note and buddy steps. Passed 13 reading flow tests.
+
+5. Keep routine reminders out of the inbox. Passed 66 notification and delivery tests.

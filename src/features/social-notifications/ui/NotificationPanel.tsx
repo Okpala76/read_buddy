@@ -164,7 +164,7 @@ export function NotificationPanel() {
           <SheetHeader className="border-border border-b p-5 pr-14 text-left">
             <SheetTitle>Notifications</SheetTitle>
             <SheetDescription>
-              Your reading reminders and encouragement, in one place.
+              Invitations, milestones and encouragement from friends.
             </SheetDescription>
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
@@ -249,9 +249,7 @@ export function NotificationPanel() {
                         >
                           {item.kind === "MILESTONE"
                             ? "Congratulate"
-                            : item.kind === "READING_REMINDER"
-                              ? "Read now"
-                              : "Review invitation"}
+                            : "Review invitation"}
                         </Link>
                       )}
                       {(item.kind === "NUDGE" ||

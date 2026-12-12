@@ -15,9 +15,6 @@ import {
   readingFriends,
   streakPartnerships,
   streakMilestones,
-  books,
-  readingSessions,
-  reminderPreferences,
   milestoneCongratulations,
 } from "@/db/schema";
 vi.mock("server-only", () => ({}));
@@ -30,6 +27,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
     const a = crypto.randomUUID(),
       b = crypto.randomUUID(),
       x = crypto.randomUUID();
+    const senders = Array.from({ length: 80 }, () => crypto.randomUUID());
     beforeAll(async () => {
       const c = await import("@/db/client");
       db = c.db!;
@@ -46,7 +44,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       );
     });
     afterEach(async () => {
-      await db.delete(users).where(inArray(users.id, [a, b, x]));
+      await db.delete(users).where(inArray(users.id, [a, b, x, ...senders]));
     });
     afterAll(async () => {
       if (pool) await pool.end();
@@ -65,12 +63,27 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       return f;
     }
     it("counts unread beyond the visible list and persists scoped idempotent reads", async () => {
-      await db.insert(inAppReminders).values(
-        Array.from({ length: 80 }, (_, i) => ({
-          userId: b,
-          localDay: `day-${i}`,
-          createdAt: new Date(Date.UTC(2026, 0, i + 1, 12)),
-        })),
+      await db
+        .insert(inAppReminders)
+        .values({ userId: b, createdAt: new Date(), localDay: "2026-01-01" });
+      expect(await repo.readPanel(b)).toEqual({
+        items: [],
+        hasMore: false,
+        unreadCount: 0,
+      });
+      await db
+        .insert(users)
+        .values(senders.map((id) => ({ id, email: id + "@example.com" })));
+      await db.insert(readingFriends).values(
+        senders.map((id) => {
+          const [userLowId, userHighId] = [id, b].sort();
+          return {
+            userLowId,
+            userHighId,
+            invitedByUserId: id,
+            status: "PENDING",
+          };
+        }),
       );
       const data = await repo.readPanel(b, 50);
       expect(data.items).toHaveLength(50);
@@ -133,61 +146,6 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       expect((await repo.readPanel(a)).items).toEqual([
         expect.objectContaining({ kind: "CONGRATULATION" }),
       ]);
-    });
-    it("creates reading-time reminders once per local day despite external delivery being disabled", async () => {
-      await db.insert(reminderPreferences).values({
-        userId: b,
-        enabled: false,
-        emailEnabled: false,
-        reminderTime: "19:00:00",
-      });
-      await db.insert(books).values({
-        userId: b,
-        title: "Private title",
-        author: "Author",
-        totalPages: 100,
-        status: "READING",
-      });
-      const user = { id: b, timezone: "Africa/Lagos" };
-      await repo.ensureReadingReminder(user, new Date("2026-10-31T17:59:00Z"));
-      expect((await repo.readPanel(b)).items).toEqual([]);
-      await Promise.all([
-        repo.ensureReadingReminder(user, new Date("2026-10-31T18:01:00Z")),
-        repo.ensureReadingReminder(user, new Date("2026-10-31T18:01:00Z")),
-      ]);
-      const data = await repo.readPanel(b);
-      expect(data.items).toHaveLength(1);
-      expect(data.items[0]).toMatchObject({
-        kind: "READING_REMINDER",
-        createdAt: "2026-10-31T18:00:00.000Z",
-      });
-      expect(JSON.stringify(data)).not.toContain("Private title");
-    });
-    it("skips reading-time reminders when already read or no active book exists", async () => {
-      const user = { id: b, timezone: "Africa/Lagos" },
-        now = new Date("2026-10-31T20:00:00Z");
-      await repo.ensureReadingReminder(user, now);
-      expect((await repo.readPanel(b)).items).toEqual([]);
-      const [book] = await db
-        .insert(books)
-        .values({
-          userId: b,
-          title: "Book",
-          author: "Author",
-          totalPages: 100,
-          status: "READING",
-        })
-        .returning();
-      await db.insert(readingSessions).values({
-        userId: b,
-        bookId: book.id,
-        startPage: 0,
-        endPage: 1,
-        pagesRead: 1,
-        readAt: now,
-      });
-      await repo.ensureReadingReminder(user, now);
-      expect((await repo.readPanel(b)).items).toEqual([]);
     });
   },
 );

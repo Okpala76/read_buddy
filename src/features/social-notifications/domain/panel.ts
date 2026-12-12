@@ -7,7 +7,6 @@ export const panelKinds = [
   "FRIEND_INVITE",
   "STREAK_INVITE",
   "MILESTONE",
-  "READING_REMINDER",
 ] as const;
 export type PanelKind = (typeof panelKinds)[number];
 export type PanelItem = Omit<NotificationView, "kind"> & { kind: PanelKind };
@@ -25,8 +24,6 @@ export function panelMessage(item: PanelItem) {
       return `${name} invited you to be streak buddies.`;
     case "MILESTONE":
       return `${name} reached a ${item.days}-day reading streak. Congratulate them!`;
-    case "READING_REMINDER":
-      return "It’s your reading time. Take a moment with your current book.";
     case "NUDGE":
       return `${name} is cheering you on. A little reading today keeps your streak alive!`;
     case "CONGRATULATION":
@@ -36,9 +33,7 @@ export function panelMessage(item: PanelItem) {
   }
 }
 export function panelDestination(kind: PanelKind) {
-  return kind === "READING_REMINDER"
-    ? "/sessions"
-    : ["FRIEND_INVITE", "STREAK_INVITE", "MILESTONE"].includes(kind)
-      ? "/friends"
-      : null;
+  return ["FRIEND_INVITE", "STREAK_INVITE", "MILESTONE"].includes(kind)
+    ? "/friends"
+    : null;
 }
