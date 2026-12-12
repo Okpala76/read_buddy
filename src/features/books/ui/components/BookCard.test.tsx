@@ -26,6 +26,7 @@ const {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 vi.mock("@/features/books/ui/book-actions", () => ({
+  attachPhysicalCopy: vi.fn(),
   deleteBook: deleteBookMock,
   reopenCompletedBook: reopenCompletedBookMock,
   requeueBook: requeueBookMock,
@@ -257,5 +258,29 @@ it("offers both reading paths and ignores unconfirmed PDF navigation", () => {
     "aria-valuenow",
     "50",
   );
+  cleanup();
+});
+
+it("sets a print range even before a legacy PDF has a confirmed page count", async () => {
+  const { attachPhysicalCopy } = await import("../book-actions");
+  render(
+    <BookCard book={{ ...baseBook, currentPage: 0, documentFormat: "PDF" }} />,
+  );
+  fireEvent.click(screen.getByText("Set up physical copy"));
+  fireEvent.change(screen.getByLabelText("Next physical page"), {
+    target: { value: "12" },
+  });
+  fireEvent.change(screen.getByLabelText("Final physical page"), {
+    target: { value: "234" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save physical copy" }));
+  expect(await screen.findByText(/Saved. Use Log reading/)).toBeVisible();
+  expect(attachPhysicalCopy).toHaveBeenCalledWith({
+    bookId: baseBook.id,
+    firstPage: 12,
+    lastPage: 234,
+    expectedPage: 0,
+    expectedTotal: 300,
+  });
   cleanup();
 });

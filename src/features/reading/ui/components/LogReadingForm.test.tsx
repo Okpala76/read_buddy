@@ -80,8 +80,9 @@ describe("LogReadingForm", () => {
     expect(refreshMock).toHaveBeenCalledOnce();
   });
 
-  it("shows first-day celebration and allows Maybe later", async () => {
+  it("separates first-day celebration, optional note and nudge", async () => {
     logReadingMock.mockResolvedValueOnce({
+      sessionId: book.id,
       pagesRead: 15,
       newCurrentPage: 100,
       wasCompleted: false,
@@ -103,6 +104,11 @@ describe("LogReadingForm", () => {
     expect(screen.getByText(/3-day reading streak/)).toBeVisible();
     expect(screen.queryByText("Nudge my buddies")).toBeNull();
     fireEvent.click(screen.getByText("Continue"));
+    expect(screen.getByRole("textbox")).toBeVisible();
+    expect(screen.queryByText(/3-day reading streak/)).toBeNull();
+    expect(screen.queryByText("Nudge my buddies")).toBeNull();
+    fireEvent.click(screen.getByText("Skip note"));
+    expect(screen.queryByRole("textbox")).toBeNull();
     expect(
       screen.getByRole("button", { name: /Nudge my buddies/ }),
     ).toBeEnabled();

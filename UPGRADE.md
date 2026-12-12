@@ -1,6 +1,6 @@
 # ReadOn upgrade
 
-7/8 verified on dev/readon-eight. Production excluded.
+8/8 verified on dev/readon-eight. Production excluded.
 
 - [x] Physical copy and logs
 - [x] Design skill
@@ -9,7 +9,7 @@
 - [x] Reminder delivery
 - [x] Pending invitations
 - [x] Responsive design
-- [ ] Regression suite
+- [x] Regression suite
 
 1. Attach physical editions to PDFs. Passed 28 targeted tests and typecheck.
 
@@ -24,3 +24,5 @@
 6. Surface pending invitations on launch. Passed seven panel and database tests.
 
 7. Refresh shared layout, navigation and controls. Passed 19 UI tests and typecheck.
+
+8. Cover legacy PDFs and complete post-reading transitions. pnpm verify passed with 621 tests in 79 files, including local PostgreSQL integration, formatting, lint, typecheck and optimized build. Signed-in device walkthroughs and real push delivery remain untested.

@@ -61,7 +61,7 @@ export function BookCard({
 
   const remainingPages = Math.max(0, book.totalPages - book.currentPage);
   const isEpub = book.epubProgress !== undefined;
-  const isPdf = book.pdfProgress !== undefined;
+  const isPdf = book.documentFormat === "PDF" || book.pdfProgress !== undefined;
   const shownPercent = isEpub
     ? (book.epubProgress?.progressPercent ?? 0)
     : overallConfirmedProgress(book, book.pdfProgress);
@@ -176,9 +176,11 @@ export function BookCard({
                     book.epubProgress?.locationTotal
                     ? `Location ${book.epubProgress.locationIndex} of ${book.epubProgress.locationTotal}`
                     : "EPUB · Ready to read"
-                  : isPdf
-                    ? `PDF ${book.pdfProgress!.confirmedPage} of ${book.pdfProgress!.pageCount} pages`
-                    : `${book.currentPage} of ${book.totalPages} pages`}
+                  : book.pdfProgress
+                    ? `PDF ${book.pdfProgress.confirmedPage} of ${book.pdfProgress.pageCount} pages`
+                    : isPdf
+                      ? "PDF · Ready to read"
+                      : `${book.currentPage} of ${book.totalPages} pages`}
               </span>
               <span className="text-muted-foreground">
                 {shownPercent}% overall complete
