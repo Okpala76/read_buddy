@@ -121,6 +121,53 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
           .where(eq(readingSessions.userId, owner)),
       ).toEqual([]);
     });
+    it("attaches print pages to an owned PDF and logs only new pages", async () => {
+      const s = await stage();
+      await repo.saveDigitalBook(owner, { ...s.input, startNow: true }, s.key);
+      const { savePhysicalCopy } =
+        await import("@/features/books/infrastructure/physical-copy");
+      const data = {
+        bookId: s.input.uploadId,
+        expectedPage: 0,
+        expectedTotal: 12,
+        firstPage: 5,
+        lastPage: 30,
+      };
+      await expect(savePhysicalCopy(other, data)).rejects.toThrow();
+      await expect(
+        savePhysicalCopy(owner, { ...data, lastPage: 4 }),
+      ).rejects.toThrow();
+      await savePhysicalCopy(owner, data);
+      const { DrizzleReadingSessionRepository } =
+        await import("@/features/reading/infrastructure/drizzle-reading-session-repository");
+      const logs = new DrizzleReadingSessionRepository();
+      await logs.logReadingSession(owner, {
+        bookId: data.bookId,
+        endPage: 10,
+        mood: null,
+      });
+      await expect(savePhysicalCopy(owner, data)).rejects.toThrow();
+      expect(
+        await db
+          .select()
+          .from(readingSessions)
+          .where(eq(readingSessions.userId, owner)),
+      ).toEqual([
+        expect.objectContaining({
+          pagesRead: 6,
+          source: "PHYSICAL",
+          endPage: 10,
+        }),
+      ]);
+      expect(
+        (
+          await db
+            .select()
+            .from(pdfReadingStates)
+            .where(eq(pdfReadingStates.userId, owner))
+        )[0],
+      ).toMatchObject({ pageCount: 12, confirmedPage: 0 });
+    });
     it("deduplicates concurrent finalization of the same upload", async () => {
       const s = await stage();
       const results = await Promise.all([

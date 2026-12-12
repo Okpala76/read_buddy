@@ -1,5 +1,6 @@
 "use server";
 
+import { savePhysicalCopy } from "../infrastructure/physical-copy";
 import { requireAuth } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
 import { DrizzleBookRepository } from "@/features/books/infrastructure";
@@ -116,4 +117,10 @@ export async function deleteBook(input: unknown) {
   const result = await deleteBook.execute(user.id, parsed);
   revalidateBookViews();
   return result;
+}
+
+export async function attachPhysicalCopy(input: unknown) {
+  const user = await requireAuth();
+  await savePhysicalCopy(user.id, input);
+  revalidateBookViews();
 }
