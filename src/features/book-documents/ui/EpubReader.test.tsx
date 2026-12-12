@@ -154,6 +154,7 @@ it("offers a private note and buddy nudge after saving a later EPUB session", as
     await screen.findByRole("dialog", { name: "Reading session saved" }),
   ).toBeVisible();
   expect(screen.getByRole("textbox")).toBeVisible();
+  fireEvent.click(screen.getByText("Skip note"));
   expect(
     screen.getByRole("button", { name: "Nudge my buddies" }),
   ).toBeEnabled();

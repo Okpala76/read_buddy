@@ -1,11 +1,11 @@
 # ReadOn upgrade
 
-3/8 verified on dev/readon-eight. Production excluded.
+4/8 verified on dev/readon-eight. Production excluded.
 
 - [x] Physical copy and logs
 - [x] Design skill
 - [x] Book cards
-- [ ] Post-reading screens
+- [x] Post-reading screens
 - [ ] Reminder delivery
 - [ ] Pending invitations
 - [ ] Responsive design
@@ -16,3 +16,5 @@
 2. Add ReadOn design skill. Validated metadata, paths and review checklist.
 
 3. Promote reading actions on responsive book cards. Passed 14 tests.
+
+4. Split celebration, note and buddy steps. Passed 13 reading flow tests.
