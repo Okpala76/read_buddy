@@ -238,3 +238,24 @@ vi.mock("@/features/reading/ui/session-note-actions", () => ({
     content: content.trim(),
   })),
 }));
+
+it("offers both reading paths and ignores unconfirmed PDF navigation", () => {
+  render(
+    <BookCard
+      book={{
+        ...baseBook,
+        documentFormat: "PDF",
+        pdfProgress: { pageCount: 100, confirmedPage: 50, viewedPage: 90 },
+      }}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Open PDF" })).toBeEnabled();
+  expect(
+    screen.getByRole("link", { name: "Log physical pages" }),
+  ).toHaveAttribute("href", "/sessions");
+  expect(screen.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "50",
+  );
+  cleanup();
+});

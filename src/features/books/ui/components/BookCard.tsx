@@ -134,14 +134,15 @@ export function BookCard({
   return (
     <article
       className={cn(
-        "border-border bg-card rounded-2xl border p-4 sm:p-5",
-        isCurrentReading && "border-primary/30 bg-primary/5",
+        "border-border bg-card rounded-2xl border p-4 shadow-sm transition-shadow focus-within:shadow-md hover:shadow-md sm:p-5",
+        (isCurrentReading || book.status === BookStatus.READING) &&
+          "border-primary/30 bg-primary/5",
       )}
     >
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-4">
         <div
           className={cn(
-            "grid size-12 shrink-0 place-items-center rounded-xl",
+            "border-primary/30 grid h-16 w-11 shrink-0 place-items-center rounded-xl border-l-4 shadow-sm",
             isCurrentReading
               ? "bg-primary text-primary-foreground"
               : "bg-muted text-muted-foreground",
@@ -156,19 +157,19 @@ export function BookCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-foreground min-w-0 truncate font-semibold">
+            <h3 className="text-foreground min-w-0 text-lg font-bold break-words">
               {book.title}
             </h3>
-            <span className="text-muted-foreground text-xs font-medium">
+            <span className="bg-secondary text-secondary-foreground rounded-full px-2 py-1 text-xs font-medium">
               {statusLabel}
             </span>
           </div>
-          <p className="text-muted-foreground mt-0.5 truncate text-sm">
+          <p className="text-muted-foreground mt-0.5 text-sm break-words">
             {book.author}
           </p>
 
           <div className="mt-4">
-            <div className="mb-2 flex items-center justify-between gap-4 text-xs">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
               <span className="text-muted-foreground">
                 {isEpub
                   ? book.epubProgress?.locationIndex &&
@@ -220,9 +221,9 @@ export function BookCard({
 
           {isPdf && (
             <p className="text-muted-foreground mt-2 text-xs">
-              Physical edition: {book.currentPage} of {book.totalPages} pages.
-              PDF progress is tracked separately. Overall progress uses the
-              furthest confirmed percentage.
+              Print page {book.currentPage} of {book.totalPages}. PDF progress
+              is tracked separately. Overall progress uses the furthest
+              confirmed percentage.
             </p>
           )}
           {isPdf && book.status !== BookStatus.COMPLETED && (
@@ -300,7 +301,7 @@ export function BookCard({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:flex-nowrap sm:justify-end">
+        <div className="col-span-2 flex flex-wrap items-center gap-2 border-t pt-3 [&>:first-child]:grow sm:[&>:first-child]:grow-0">
           {book.status === BookStatus.READING && (
             <>
               {!isEpub && (
@@ -309,7 +310,7 @@ export function BookCard({
                   className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors"
                 >
                   <BookOpen className="size-4" aria-hidden="true" />
-                  Log reading
+                  {isPdf ? "Log physical pages" : "Log reading"}
                 </Link>
               )}
               <button
