@@ -121,6 +121,28 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
           .where(eq(readingSessions.userId, owner)),
       ).toEqual([]);
     });
+    it("accepts an explicitly entered print total equal to the PDF count", async () => {
+      const s = await stage();
+      await repo.saveDigitalBook(owner, { ...s.input, startNow: true }, s.key);
+      const { savePhysicalCopy } =
+        await import("@/features/books/infrastructure/physical-copy");
+      const bookId = s.input.uploadId;
+      await savePhysicalCopy(owner, {
+        bookId,
+        expectedPage: 0,
+        expectedTotal: 12,
+        firstPage: 1,
+        lastPage: 12,
+      });
+      const { DrizzleBookRepository } =
+        await import("@/features/books/infrastructure/drizzle-book-repository");
+      const book = await new DrizzleBookRepository().findById(bookId, owner);
+      expect(book?.toPersistence()).toMatchObject({
+        physicalPagesConfirmed: true,
+        totalPages: 12,
+        currentPage: 0,
+      });
+    });
     it("attaches print pages to an owned PDF and logs only new pages", async () => {
       const s = await stage();
       await repo.saveDigitalBook(owner, { ...s.input, startNow: true }, s.key);
@@ -137,10 +159,18 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       await expect(
         savePhysicalCopy(owner, { ...data, lastPage: 4 }),
       ).rejects.toThrow();
-      await savePhysicalCopy(owner, data);
+
       const { DrizzleReadingSessionRepository } =
         await import("@/features/reading/infrastructure/drizzle-reading-session-repository");
       const logs = new DrizzleReadingSessionRepository();
+      await expect(
+        logs.logReadingSession(owner, {
+          bookId: data.bookId,
+          endPage: 2,
+          mood: null,
+        }),
+      ).rejects.toThrow(/page count/);
+      await savePhysicalCopy(owner, data);
       await logs.logReadingSession(owner, {
         bookId: data.bookId,
         endPage: 10,

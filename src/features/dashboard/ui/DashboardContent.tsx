@@ -109,9 +109,13 @@ export function DashboardContent({
                     <span className="text-foreground font-medium">
                       {currentBook.epubProgress
                         ? `EPUB · ${currentBook.epubProgress.progressPercent ?? 0}% confirmed`
-                        : currentBook.pdfProgress
-                          ? `Physical ${currentBook.currentPage}/${currentBook.totalPages} · PDF ${currentBook.pdfProgress.confirmedPage}/${currentBook.pdfProgress.pageCount}`
-                          : `${currentBook.currentPage} of ${currentBook.totalPages} pages`}
+                        : currentBook.physicalPagesConfirmed === false
+                          ? currentBook.pdfProgress
+                            ? `PDF ${currentBook.pdfProgress.confirmedPage}/${currentBook.pdfProgress.pageCount}`
+                            : "PDF"
+                          : currentBook.pdfProgress
+                            ? `Physical ${currentBook.currentPage}/${currentBook.totalPages} · PDF ${currentBook.pdfProgress.confirmedPage}/${currentBook.pdfProgress.pageCount}`
+                            : `${currentBook.currentPage} of ${currentBook.totalPages} pages`}
                     </span>
                     <span className="text-muted-foreground">
                       {bookProgress}% overall complete
@@ -133,11 +137,13 @@ export function DashboardContent({
                   <p className="text-muted-foreground text-xs">
                     {currentBook.epubProgress
                       ? `EPUB · ${currentBook.epubProgress.progressPercent ?? 0}% confirmed`
-                      : currentBook.pdfProgress
-                        ? "Overall completion uses the furthest confirmed position across editions."
-                        : currentBook.epubProgress
-                          ? "EPUB progress is based on confirmed reading locations"
-                          : `${Math.max(0, currentBook.totalPages - currentBook.currentPage)} pages left in this book`}
+                      : currentBook.physicalPagesConfirmed === false
+                        ? "Add your print edition to track physical pages separately."
+                        : currentBook.pdfProgress
+                          ? "Overall completion uses the furthest confirmed position across editions."
+                          : currentBook.epubProgress
+                            ? "EPUB progress is based on confirmed reading locations"
+                            : `${Math.max(0, currentBook.totalPages - currentBook.currentPage)} pages left in this book`}
                   </p>
                 </div>
               </div>
@@ -165,7 +171,9 @@ export function DashboardContent({
                     href="/sessions"
                     className="motion-press bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-semibold"
                   >
-                    Log physical pages
+                    {currentBook.physicalPagesConfirmed === false
+                      ? "Add physical copy"
+                      : "Log physical pages"}
                   </Link>
                 )}
                 <Link
@@ -323,7 +331,9 @@ export function DashboardContent({
                         {book.author} ·{" "}
                         {book.epubProgress
                           ? "EPUB"
-                          : `${book.totalPages} pages`}
+                          : book.physicalPagesConfirmed === false
+                            ? "PDF"
+                            : `${book.totalPages} pages`}
                       </p>
                     </div>
                     <ArrowRight

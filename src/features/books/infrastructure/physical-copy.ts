@@ -62,6 +62,7 @@ export async function savePhysicalCopy(userId: string, input: unknown) {
     await tx
       .update(books)
       .set({
+        physicalPagesConfirmed: true,
         totalPages: lastPage,
         currentPage: firstPage - 1,
         updatedAt: new Date(),

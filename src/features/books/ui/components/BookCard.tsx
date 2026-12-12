@@ -1,5 +1,6 @@
 "use client";
 
+import { PhysicalCopyForm } from "./PhysicalCopyForm";
 import Link from "next/link";
 import { BookDocumentControl } from "@/features/book-documents/ui/BookDocumentControl";
 import { useId, useState, useTransition } from "react";
@@ -14,7 +15,6 @@ import {
 } from "lucide-react";
 
 import {
-  attachPhysicalCopy,
   deleteBook,
   reopenCompletedBook,
   requeueBook,
@@ -56,7 +56,7 @@ export function BookCard({
   const [undoOpen, setUndoOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+
   const undoPageId = useId();
 
   const remainingPages = Math.max(0, book.totalPages - book.currentPage);
@@ -221,7 +221,7 @@ export function BookCard({
             </p>
           )}
 
-          {isPdf && (
+          {isPdf && book.physicalPagesConfirmed !== false && (
             <p className="text-muted-foreground mt-2 text-xs">
               Print page {book.currentPage} of {book.totalPages}. PDF progress
               is tracked separately. Overall progress uses the furthest
@@ -233,60 +233,7 @@ export function BookCard({
               <summary className="text-primary cursor-pointer py-2 font-semibold">
                 Set up physical copy
               </summary>
-              <form
-                key={book.totalPages + "-" + book.currentPage}
-                className="grid gap-3"
-                onChange={() => setSaved(false)}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const fields = new FormData(event.currentTarget);
-                  handleAction(async () => {
-                    await attachPhysicalCopy({
-                      bookId: book.id,
-                      firstPage: Number(fields.get("first")),
-                      lastPage: Number(fields.get("last")),
-                      expectedPage: book.currentPage,
-                      expectedTotal: book.totalPages,
-                    });
-                    setSaved(true);
-                  });
-                }}
-              >
-                <p>
-                  Choose the next page to read. Earlier pages won’t earn streak
-                  credit. Your PDF stays unchanged.
-                </p>
-                <label>
-                  Next physical page
-                  <Input
-                    name="first"
-                    type="number"
-                    min={1}
-                    required
-                    readOnly={book.currentPage > 0}
-                    defaultValue={book.currentPage + 1}
-                  />
-                </label>
-                <label>
-                  Final physical page
-                  <Input
-                    name="last"
-                    type="number"
-                    min={book.currentPage + 1}
-                    required
-                    defaultValue={book.totalPages}
-                  />
-                </label>
-                <Button disabled={isPending}>Save physical copy</Button>
-                {saved && (
-                  <p role="status">
-                    Saved.{" "}
-                    {book.status === BookStatus.READING
-                      ? "Use Log reading for your print edition."
-                      : "Start reading to log pages."}
-                  </p>
-                )}
-              </form>
+              <PhysicalCopyForm book={book} />
             </details>
           )}
           <BookDocumentControl
@@ -312,7 +259,11 @@ export function BookCard({
                   className="bg-primary text-primary-foreground hover:bg-primary/90 motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors"
                 >
                   <BookOpen className="size-4" aria-hidden="true" />
-                  {isPdf ? "Log physical pages" : "Log reading"}
+                  {book.physicalPagesConfirmed === false
+                    ? "Add physical copy"
+                    : isPdf
+                      ? "Log physical pages"
+                      : "Log reading"}
                 </Link>
               )}
               <button
