@@ -8,6 +8,7 @@ import {
   NetworkOnly,
   Serwist,
 } from "serwist";
+import { legacyHosts } from "@/lib/pwa/legacy-hosts";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 
 import {
@@ -26,51 +27,6 @@ declare global {
 }
 
 declare const self: ServiceWorkerGlobalScope;
-
-const networkOnly = new NetworkOnly();
-
-const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
-  skipWaiting: true,
-  clientsClaim: true,
-  navigationPreload: true,
-  runtimeCaching: [
-    {
-      matcher: ({ sameOrigin, url }) =>
-        sameOrigin &&
-        url.pathname !== "/api/connection" &&
-        isSensitivePathname(url.pathname),
-      handler: networkOnly,
-    },
-    {
-      matcher: ({ request, sameOrigin }) =>
-        sameOrigin && request.mode === "navigate",
-      handler: networkOnly,
-    },
-    {
-      matcher: isStaticAssetRequest,
-      handler: new CacheFirst({
-        cacheName: "reading-buddy-static-v1",
-        plugins: [
-          new CacheableResponsePlugin({ statuses: [0, 200] }),
-          new ExpirationPlugin({
-            maxEntries: 128,
-            maxAgeSeconds: 60 * 60 * 24 * 365,
-            purgeOnQuotaError: true,
-          }),
-        ],
-      }),
-    },
-  ],
-  fallbacks: {
-    entries: [
-      {
-        url: "/~offline",
-        matcher: ({ request }) => request.destination === "document",
-      },
-    ],
-  },
-});
 
 self.addEventListener("push", (event) => {
   let rawPayload: unknown;
@@ -136,4 +92,60 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-serwist.addEventListeners();
+if (legacyHosts.has(self.location.hostname)) {
+  // Replace the old offline fallback without precaching redirected documents.
+  // Keep push handlers, but let the browser follow navigation redirects itself.
+  self.addEventListener("install", (event) => {
+    event.waitUntil(self.skipWaiting());
+  });
+  self.addEventListener("activate", (event) => {
+    event.waitUntil(self.clients.claim());
+  });
+} else {
+  const networkOnly = new NetworkOnly();
+
+  const serwist = new Serwist({
+    precacheEntries: self.__SW_MANIFEST,
+    skipWaiting: true,
+    clientsClaim: true,
+    navigationPreload: true,
+    runtimeCaching: [
+      {
+        matcher: ({ sameOrigin, url }) =>
+          sameOrigin &&
+          url.pathname !== "/api/connection" &&
+          isSensitivePathname(url.pathname),
+        handler: networkOnly,
+      },
+      {
+        matcher: ({ request, sameOrigin }) =>
+          sameOrigin && request.mode === "navigate",
+        handler: networkOnly,
+      },
+      {
+        matcher: isStaticAssetRequest,
+        handler: new CacheFirst({
+          cacheName: "reading-buddy-static-v1",
+          plugins: [
+            new CacheableResponsePlugin({ statuses: [0, 200] }),
+            new ExpirationPlugin({
+              maxEntries: 128,
+              maxAgeSeconds: 60 * 60 * 24 * 365,
+              purgeOnQuotaError: true,
+            }),
+          ],
+        }),
+      },
+    ],
+    fallbacks: {
+      entries: [
+        {
+          url: "/~offline",
+          matcher: ({ request }) => request.destination === "document",
+        },
+      ],
+    },
+  });
+
+  serwist.addEventListeners();
+}

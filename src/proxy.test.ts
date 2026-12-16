@@ -36,3 +36,18 @@ it.each([
   await proxy(new NextRequest(`https://${host}/dashboard`), event);
   expect(authenticate).toHaveBeenCalledOnce();
 });
+
+it.each(["read-buddy.ogalandlord.com.ng", "read-buddy-eight.vercel.app"])(
+  "lets installed copies on %s reach the local connection handler",
+  async (host) => {
+    const response = await proxy(
+      new NextRequest(
+        `https://${host}/api/connection?nonce=1ca21f41-85dc-4e95-a404-74bc37c8b65c`,
+      ),
+      event,
+    );
+    expect(response?.headers.get("x-middleware-next")).toBe("1");
+    expect(response?.headers.has("location")).toBe(false);
+    expect(authenticate).not.toHaveBeenCalled();
+  },
+);
