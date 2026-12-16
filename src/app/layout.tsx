@@ -3,6 +3,8 @@ import { shadcn } from "@clerk/ui/themes";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 
+import { READON_DESCRIPTION, READON_SLOGAN } from "@/lib/brand";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,9 +12,8 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL ?? "https://www.readon.com.ng",
   ),
   applicationName: "ReadOn",
-  title: "ReadOn",
-  description:
-    "A calm reading companion for tracking books, progress, and reading habits.",
+  title: `ReadOn — ${READON_SLOGAN}`,
+  description: READON_DESCRIPTION,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -24,12 +25,25 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icons/icon-512.png", type: "image/png", sizes: "512x512" },
+      {
+        url: "/icons/readon-power-32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+      {
+        url: "/icons/readon-power-192.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
+        url: "/icons/readon-power-512.png",
+        type: "image/png",
+        sizes: "512x512",
+      },
     ],
     apple: [
       {
-        url: "/icons/apple-touch-icon.png",
+        url: "/icons/readon-power-180.png",
         type: "image/png",
         sizes: "180x180",
       },
