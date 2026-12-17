@@ -19,12 +19,12 @@ import {
 } from "@/features/push-notifications/ui/push-browser";
 import { PushNotificationSettings } from "@/features/push-notifications/ui/PushNotificationSettings";
 
-const INTRO_KEY_PREFIX = "read-buddy:installed-push-intro:v1:";
+const INTRO_KEY_PREFIX = "readon:installed-push-intro:v2:";
 
 function wasDismissed(userId: string): boolean {
   try {
     return (
-      window.localStorage.getItem(INTRO_KEY_PREFIX + userId) === "dismissed"
+      window.sessionStorage.getItem(INTRO_KEY_PREFIX + userId) === "dismissed"
     );
   } catch {
     return false;
@@ -37,7 +37,7 @@ export function InstalledPushActivation({
   vapidPublicKey: string;
 }) {
   const { userId } = useAuth();
-  const { installed, ready, platform } = usePwaInstall();
+  const { installed, ready } = usePwaInstall();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -46,7 +46,6 @@ export function InstalledPushActivation({
       !installed ||
       !userId ||
       !vapidPublicKey ||
-      platform === "desktop" ||
       !supportsWebPush() ||
       Notification.permission === "denied" ||
       wasDismissed(userId)
@@ -58,9 +57,8 @@ export function InstalledPushActivation({
 
     const checkSubscription = async () => {
       const registration = await navigator.serviceWorker.getRegistration();
-      if (!registration) return;
-
-      const subscription = await registration.pushManager.getSubscription();
+      const subscription =
+        (await registration?.pushManager.getSubscription()) ?? null;
       const alreadyEnabled =
         Notification.permission === "granted" &&
         subscription !== null &&
@@ -72,19 +70,19 @@ export function InstalledPushActivation({
     };
 
     void checkSubscription().catch(() => {
-      // The regular Reminders page remains available for setup or recovery.
+      if (!cancelled) setOpen(true);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [ready, installed, userId, vapidPublicKey, platform]);
+  }, [ready, installed, userId, vapidPublicKey]);
 
   const close = () => {
     setOpen(false);
     if (!userId) return;
     try {
-      window.localStorage.setItem(INTRO_KEY_PREFIX + userId, "dismissed");
+      window.sessionStorage.setItem(INTRO_KEY_PREFIX + userId, "dismissed");
     } catch {
       // This session remains dismissed even when storage is unavailable.
     }
@@ -102,8 +100,9 @@ export function InstalledPushActivation({
           </span>
           <SheetTitle>Get your reading reminders</SheetTitle>
           <SheetDescription>
-            ReadOn is now on your Home Screen. Turn on notifications to get
-            reminders even when the app is closed.
+            Turn on device notifications to receive reading reminders even when
+            ReadOn is closed. You can manage email and reminder preferences
+            separately.
           </SheetDescription>
         </SheetHeader>
 

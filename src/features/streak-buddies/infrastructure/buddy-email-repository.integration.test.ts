@@ -14,6 +14,7 @@ import {
   readingFriends,
   streakPartnerships,
   reminderPreferences,
+  socialPreferences,
   users,
 } from "@/db/schema";
 import { ProcessBuddyEmails } from "../application/process-buddy-emails";
@@ -185,17 +186,105 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       });
       expect(await repo.skipReason(claim)).toBe("INVITATION_INACTIVE");
     });
-    it.each(["emailEnabled", "enabled"] as const)(
-      "respects disabled %s",
+    it.each(["missing", "emailEnabled", "enabled"] as const)(
+      "dispatches a friend invitation with %s daily reminder preferences",
       async (flag) => {
         await inviteFriend();
-        await db
-          .insert(reminderPreferences)
-          .values({ userId: recipient, [flag]: false });
-        const [claim] = await repo.claimDue(new Date(), 20, owner);
-        expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
+        if (flag !== "missing") {
+          await db
+            .insert(reminderPreferences)
+            .values({ userId: recipient, [flag]: false });
+        }
+        await db.insert(socialPreferences).values({
+          userId: recipient,
+          streakBuddyEmail: false,
+          nudgeEmail: false,
+        });
+        const [queued] = await rows();
+        const { ResendEmailService } =
+          await import("@/features/reminders/infrastructure/resend-email");
+        const send = vi.fn().mockResolvedValue({
+          data: { id: "provider-message" },
+          error: null,
+        });
+        const sender = new ResendEmailService({
+          client: { emails: { send } },
+          fromEmail: "ReadOn <reminders@example.com>",
+          appUrl: "https://read.example.com",
+        });
+        const worker = new ProcessBuddyEmails(repo, sender);
+
+        expect(await worker.execute(new Date(), owner)).toMatchObject({
+          sent: 1,
+          skipped: 0,
+          failed: 0,
+        });
+        expect(send).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({
+            to: `${recipient}@example.com`,
+            subject: "Ada sent you a reading-friend invitation",
+            text: expect.stringContaining("https://read.example.com/friends"),
+          }),
+          { idempotencyKey: `buddy-relationship/${queued.id}` },
+        );
+        expect((await rows())[0]).toMatchObject({
+          status: "SENT",
+          providerMessageId: "provider-message",
+        });
       },
     );
+    it("respects a specific friend invitation email opt-out", async () => {
+      await inviteFriend();
+      await db
+        .insert(socialPreferences)
+        .values({ userId: recipient, friendInviteEmail: false });
+      const sender = { sendBuddy: vi.fn() };
+      const worker = new ProcessBuddyEmails(repo, sender);
+      expect(await worker.execute(new Date(), owner)).toMatchObject({
+        skipped: 1,
+        sent: 0,
+      });
+      expect(sender.sendBuddy).not.toHaveBeenCalled();
+      expect((await rows())[0]).toMatchObject({
+        status: "SKIPPED",
+        errorCode: "EMAIL_DISABLED",
+      });
+    });
+    it("respects a separate streak buddy email opt-out", async () => {
+      await inviteStreak();
+      await db
+        .insert(socialPreferences)
+        .values({ userId: recipient, streakBuddyEmail: false });
+      const claims = await repo.claimDue(new Date(), 20, owner);
+      const claim = claims.find((item) => item.kind === "STREAK_INVITE")!;
+      expect(claim).toBeDefined();
+      expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
+    });
+    it("delivers streak invitations when only friend and nudge emails are disabled", async () => {
+      await inviteStreak();
+      await db.insert(socialPreferences).values({
+        userId: recipient,
+        friendInviteEmail: false,
+        nudgeEmail: false,
+      });
+      const sender = {
+        sendBuddy: vi.fn().mockResolvedValue({
+          status: "ACCEPTED",
+          providerMessageId: "streak-message",
+        }),
+      };
+      const worker = new ProcessBuddyEmails(repo, sender);
+      expect(await worker.execute(new Date(), owner)).toMatchObject({
+        sent: 1,
+        failed: 0,
+      });
+      expect(sender.sendBuddy).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          kind: "STREAK_INVITE",
+          recipientEmail: `${recipient}@example.com`,
+        }),
+      );
+    });
     it("skips changed recipient addresses", async () => {
       await inviteFriend();
       const [claim] = await repo.claimDue(new Date(), 20, owner);

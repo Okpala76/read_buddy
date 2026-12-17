@@ -197,6 +197,13 @@
       "when": 1795969000117,
       "tag": "0027_buddy_relationship_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797469000000,
+      "tag": "0028_independent_social_email_preferences",
+      "breakpoints": true
     }
   ]
 }

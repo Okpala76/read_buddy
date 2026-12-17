@@ -7,7 +7,7 @@ import {
   readingFriends,
   streakPartnerships,
   users,
-  reminderPreferences,
+  socialPreferences,
 } from "@/db/schema";
 
 import type {
@@ -113,8 +113,8 @@ export class DrizzleBuddyEmailRepository implements BuddyEmailRepository {
     const [row] = await database()
       .select({
         email: users.email,
-        enabled: reminderPreferences.enabled,
-        emailEnabled: reminderPreferences.emailEnabled,
+        friendInviteEmail: socialPreferences.friendInviteEmail,
+        streakBuddyEmail: socialPreferences.streakBuddyEmail,
         kind: deliveries.kind,
         recipientId: deliveries.recipientId,
         actorId: deliveries.actorId,
@@ -134,7 +134,7 @@ export class DrizzleBuddyEmailRepository implements BuddyEmailRepository {
         streakPartnerships,
         eq(streakPartnerships.id, deliveries.partnershipId),
       )
-      .leftJoin(reminderPreferences, eq(reminderPreferences.userId, users.id))
+      .leftJoin(socialPreferences, eq(socialPreferences.userId, users.id))
       .where(
         and(
           eq(deliveries.id, claim.deliveryId),
@@ -143,8 +143,11 @@ export class DrizzleBuddyEmailRepository implements BuddyEmailRepository {
         ),
       );
     if (!row) return "RELATIONSHIP_UNAVAILABLE";
-    if (row.enabled === false || row.emailEnabled === false)
-      return "EMAIL_DISABLED";
+    const emailEnabled =
+      row.kind === "FRIEND_INVITE"
+        ? row.friendInviteEmail
+        : row.streakBuddyEmail;
+    if (emailEnabled === false) return "EMAIL_DISABLED";
     if (row.email !== claim.recipientEmail) return "RECIPIENT_CHANGED";
     if (
       ![row.low, row.high].includes(row.recipientId) ||

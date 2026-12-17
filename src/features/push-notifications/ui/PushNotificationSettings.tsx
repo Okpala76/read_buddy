@@ -63,7 +63,7 @@ export function PushNotificationSettings({
 
       const registration = await navigator.serviceWorker.getRegistration();
       if (!registration) {
-        setStatus("unavailable");
+        setStatus("not-enabled");
         return;
       }
 
@@ -127,12 +127,7 @@ export function PushNotificationSettings({
         return;
       }
 
-      const existingRegistration =
-        await navigator.serviceWorker.getRegistration();
-      if (!existingRegistration) {
-        throw new Error("Service worker is not available");
-      }
-
+      // The browser permission request must run directly in the click gesture.
       const permission =
         Notification.permission === "granted"
           ? "granted"
@@ -142,7 +137,16 @@ export function PushNotificationSettings({
         return;
       }
 
-      const registration = await navigator.serviceWorker.ready;
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error("Service worker is not ready")),
+            10_000,
+          );
+        }),
+      ]).finally(() => clearTimeout(timeout));
       let currentSubscription =
         await registration.pushManager.getSubscription();
       if (

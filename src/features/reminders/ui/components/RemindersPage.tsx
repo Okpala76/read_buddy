@@ -11,6 +11,8 @@ import { DeliveryHistoryQuery } from "./DeliveryHistoryQuery";
 import { ReminderQueryProvider } from "./ReminderQueryProvider";
 import { reminderDeliveriesQueryOptions } from "../queries/delivery-history-query";
 import type { ReminderSettingsView } from "./ReminderSettingsForm";
+import { SocialEmailSettingsForm } from "@/features/social-notifications/ui/SocialEmailSettingsForm";
+import type { SocialEmailSettings } from "@/features/social-notifications/domain/social-email-settings";
 
 const PushNotificationSettings = dynamic(() =>
   import("@/features/push-notifications/ui/PushNotificationSettings").then(
@@ -21,15 +23,18 @@ const PushNotificationSettings = dynamic(() =>
 export function RemindersPage({
   vapidPublicKey,
   initialSettings,
+  socialEmailSettings,
 }: {
   vapidPublicKey: string;
   initialSettings: ReminderSettingsView;
+  socialEmailSettings: SocialEmailSettings;
 }) {
   return (
     <ReminderQueryProvider>
       <RemindersPageContent
         vapidPublicKey={vapidPublicKey}
         initialSettings={initialSettings}
+        socialEmailSettings={socialEmailSettings}
       />
     </ReminderQueryProvider>
   );
@@ -38,9 +43,11 @@ export function RemindersPage({
 function RemindersPageContent({
   vapidPublicKey,
   initialSettings,
+  socialEmailSettings,
 }: {
   vapidPublicKey: string;
   initialSettings: ReminderSettingsView;
+  socialEmailSettings: SocialEmailSettings;
 }) {
   const queryClient = useQueryClient();
   const [showHistory, setShowHistory] = useState(false);
@@ -57,14 +64,14 @@ function RemindersPageContent({
           Build a reminder that fits your reading day.
         </h1>
         <p className="text-muted-foreground mt-2">
-          Choose when you want a nudge. Receive email reminders alongside push
-          notifications on your connected devices. You can turn email reminders
-          off below.
+          Reading reminders and social emails are enabled by default. Manage
+          them independently, or connect notifications on this device.
         </p>
       </header>
 
       <div className="max-w-3xl space-y-6">
         <ReminderSettingsForm initialPreference={initialSettings} />
+        <SocialEmailSettingsForm initialSettings={socialEmailSettings} />
         <PushNotificationSettings vapidPublicKey={vapidPublicKey} />
       </div>
 

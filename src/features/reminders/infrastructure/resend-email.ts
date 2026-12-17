@@ -179,8 +179,8 @@ export function buildNudgeEmail(
   const settingsUrl = new URL("/reminders", appUrl).toString();
   return {
     subject: `${name} nudged you to read`,
-    html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;line-height:1.6;max-width:600px;margin:0 auto;padding:24px"><h1>A little encouragement to read</h1><p><strong>${escapeHtml(name)}</strong> nudged you to pick up your book and keep your reading rhythm going.</p><p>A few pages can make a difference.</p><p><a href="${escapeHtml(dashboardUrl)}">Open ReadOn and read</a></p><p style="font-size:12px">You received this because a streak buddy nudged you and email reminders are enabled. <a href="${escapeHtml(settingsUrl)}">Manage email reminders</a>.</p></body></html>`,
-    text: `${name} nudged you to pick up your book and keep your reading rhythm going.\n\nA few pages can make a difference.\nOpen ReadOn and read: ${dashboardUrl}\n\nYou received this because a streak buddy nudged you and email reminders are enabled. Manage email reminders: ${settingsUrl}`,
+    html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;line-height:1.6;max-width:600px;margin:0 auto;padding:24px"><h1>A little encouragement to read</h1><p><strong>${escapeHtml(name)}</strong> nudged you to pick up your book and keep your reading rhythm going.</p><p>A few pages can make a difference.</p><p><a href="${escapeHtml(dashboardUrl)}">Open ReadOn and read</a></p><p style="font-size:12px">You received this because a streak buddy nudged you and nudge emails are enabled. <a href="${escapeHtml(settingsUrl)}">Manage email notifications</a>.</p></body></html>`,
+    text: `${name} nudged you to pick up your book and keep your reading rhythm going.\n\nA few pages can make a difference.\nOpen ReadOn and read: ${dashboardUrl}\n\nYou received this because a streak buddy nudged you and nudge emails are enabled. Manage email notifications: ${settingsUrl}`,
   };
 }
 

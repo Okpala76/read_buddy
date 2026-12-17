@@ -6,7 +6,7 @@ import {
   nudgeEmailDeliveries as deliveries,
   streakNudges,
   users,
-  reminderPreferences,
+  socialPreferences,
 } from "@/db/schema";
 import { getUserDayUtcRange } from "@/features/analytics/domain";
 import { localDayKey } from "../domain/nudge";
@@ -119,8 +119,8 @@ export class DrizzleNudgeEmailRepository implements NudgeEmailRepository {
         recipientDay: streakNudges.recipientDay,
         timezone: users.timezone,
         email: users.email,
-        enabled: reminderPreferences.enabled,
-        emailEnabled: reminderPreferences.emailEnabled,
+        emailEnabled: socialPreferences.nudgeEmail,
+        receiveNudges: socialPreferences.receiveNudges,
         activeBuddy: sql<boolean>`exists (
         select 1 from reading_friends f join streak_partnerships p on p.friendship_id=f.id
         where f.status='ACCEPTED' and p.status='ACTIVE' and
@@ -130,10 +130,10 @@ export class DrizzleNudgeEmailRepository implements NudgeEmailRepository {
       })
       .from(streakNudges)
       .innerJoin(users, eq(users.id, streakNudges.recipientId))
-      .leftJoin(reminderPreferences, eq(reminderPreferences.userId, users.id))
+      .leftJoin(socialPreferences, eq(socialPreferences.userId, users.id))
       .where(eq(streakNudges.id, claim.nudgeId));
     if (!row) return "NUDGE_UNAVAILABLE";
-    if (row.enabled === false || row.emailEnabled === false)
+    if (row.receiveNudges === false || row.emailEnabled === false)
       return "EMAIL_DISABLED";
     if (!row.activeBuddy) return "PARTNERSHIP_INACTIVE";
     if (row.email !== claim.recipientEmail) return "RECIPIENT_CHANGED";

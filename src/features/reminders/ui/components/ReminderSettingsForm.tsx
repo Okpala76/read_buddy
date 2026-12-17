@@ -282,10 +282,8 @@ export function ReminderSettingsForm({
                     Email reminders
                   </Label>
                   <p className="text-muted-foreground mt-1 max-w-xl text-sm">
-                    Receive reading reminders, friend and streak-buddy
-                    invitations, confirmations when you become streak buddies,
-                    and nudges. Email works alongside notifications on your
-                    connected devices.
+                    Receive scheduled reading reminders by email. Social
+                    invitation and nudge emails have their own settings.
                   </p>
                 </div>
               </div>
