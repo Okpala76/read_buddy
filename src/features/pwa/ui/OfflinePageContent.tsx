@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, RefreshCw, WifiOff } from "lucide-react";
+import { RefreshCw, WifiOff } from "lucide-react";
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
 import { Button } from "@/components/ui/button";
 import { recoveryPath, returnToApp } from "./offline-recovery";
 export function OfflinePageContent() {
@@ -80,9 +81,8 @@ export function OfflinePageContent() {
         aria-labelledby="offline-heading"
         className="border-border bg-card w-full max-w-lg rounded-3xl border p-7 text-center shadow-sm sm:p-10"
       >
-        <div className="text-primary mb-8 flex items-center justify-center gap-2 text-sm font-semibold">
-          <BookOpen className="size-5" aria-hidden="true" />
-          ReadOn
+        <div className="mb-4 flex justify-center">
+          <ReadOnLogo className="h-16 w-auto" />
         </div>
         <div className="bg-primary/10 text-primary mx-auto grid size-20 place-items-center rounded-full">
           <WifiOff className="size-8" aria-hidden="true" />

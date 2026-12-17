@@ -2,10 +2,11 @@
 
 import { InstallAppMenuItem } from "@/features/pwa/ui/InstallAppExperience";
 import { SignOutButton } from "@clerk/nextjs";
-import { BookOpen, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -15,6 +16,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { READON_SLOGAN } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { isNavigationItemActive, productNavigation } from "./navigation";
 
@@ -29,10 +31,9 @@ export function MobileNav({ onNavigate }: { onNavigate?: () => void } = {}) {
     >
       <SheetHeader className="border-border border-b px-5 py-5 text-left">
         <SheetTitle className="flex items-center gap-2">
-          <BookOpen className="text-primary size-6" aria-hidden="true" />
-          ReadOn
+          <ReadOnLogo className="-ml-1 h-14 w-auto" />
         </SheetTitle>
-        <SheetDescription>Keep your reading rhythm moving.</SheetDescription>
+        <SheetDescription>{READON_SLOGAN}</SheetDescription>
       </SheetHeader>
 
       <nav

@@ -2,9 +2,10 @@
 
 import { NotificationPanel } from "@/features/social-notifications/ui/NotificationPanel";
 import { UserButton } from "@clerk/nextjs";
-import { BookOpen, Flame, Menu } from "lucide-react";
+import { Flame, Menu } from "lucide-react";
 import Link from "next/link";
 
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
 import { SheetTrigger } from "@/components/ui/sheet";
 
 export function Header({ currentStreak }: { currentStreak: number }) {
@@ -28,13 +29,8 @@ export function Header({ currentStreak }: { currentStreak: number }) {
             href="/dashboard"
             className="hidden min-w-0 items-center gap-2 min-[375px]:flex lg:hidden"
           >
-            <BookOpen
-              className="text-primary size-6 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-foreground hidden truncate font-semibold sm:block">
-              ReadOn
-            </span>
+            <ReadOnLogo variant="icon" className="size-10 sm:hidden" />
+            <ReadOnLogo className="hidden h-12 w-auto sm:block" />
           </Link>
 
           <Link

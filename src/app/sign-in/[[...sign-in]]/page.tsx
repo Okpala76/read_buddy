@@ -1,6 +1,8 @@
 import { SignIn } from "@clerk/nextjs";
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
+
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
+import { READON_SLOGAN } from "@/lib/brand";
 
 export default function SignInPage() {
   return (
@@ -10,12 +12,9 @@ export default function SignInPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xl font-semibold"
         >
-          <BookOpen className="text-primary size-7" aria-hidden="true" />
-          ReadOn
+          <ReadOnLogo className="h-20 w-auto" />
         </Link>
-        <p className="text-muted-foreground mt-2 text-sm">
-          Pick up your reading rhythm where you left it.
-        </p>
+        <p className="text-muted-foreground mt-2 text-sm">{READON_SLOGAN}</p>
       </div>
       <SignIn signUpUrl="/sign-up" fallbackRedirectUrl="/dashboard" />
     </main>
