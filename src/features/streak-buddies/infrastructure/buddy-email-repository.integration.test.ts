@@ -210,7 +210,9 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       await db
         .insert(socialPreferences)
         .values({ userId: recipient, streakBuddyEmail: false });
-      const [claim] = await repo.claimDue(new Date(), 20, owner);
+      const claims = await repo.claimDue(new Date(), 20, owner);
+      const claim = claims.find((item) => item.kind === "STREAK_INVITE")!;
+      expect(claim).toBeDefined();
       expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
     });
     it("skips changed recipient addresses", async () => {
