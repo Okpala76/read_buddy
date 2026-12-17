@@ -14,9 +14,7 @@ export default function SignUpPage() {
         >
           <ReadOnLogo className="h-20 w-auto" />
         </Link>
-        <p className="text-muted-foreground mt-2 text-sm">
-          {READON_SLOGAN}
-        </p>
+        <p className="text-muted-foreground mt-2 text-sm">{READON_SLOGAN}</p>
       </div>
       <SignUp signInUrl="/sign-in" fallbackRedirectUrl="/dashboard" />
     </main>
