@@ -52,8 +52,8 @@ export function SocialEmailSettingsForm({
           Social email notifications
         </h2>
         <p className="text-muted-foreground mt-2 text-sm">
-          These are on by default and independent of scheduled reading
-          reminders and device notification permission.
+          These are on by default and independent of scheduled reading reminders
+          and device notification permission.
         </p>
       </div>
       {categories.map(([key, title, description]) => (
@@ -78,7 +78,11 @@ export function SocialEmailSettingsForm({
           />
         </div>
       ))}
-      <Button type="button" disabled={!dirty || busy} onClick={() => void save()}>
+      <Button
+        type="button"
+        disabled={!dirty || busy}
+        onClick={() => void save()}
+      >
         {busy ? "Saving…" : "Save social email preferences"}
       </Button>
       {message && (
