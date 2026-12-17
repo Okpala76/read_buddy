@@ -15,6 +15,8 @@ export function ReadOnLogo({
   return (
     <Image
       src={variant === "icon" ? power : wordmark}
+      width={variant === "icon" ? 512 : 525}
+      height={variant === "icon" ? 512 : 224}
       alt={READON_NAME}
       unoptimized
       className={cn("object-contain mix-blend-multiply", className)}
