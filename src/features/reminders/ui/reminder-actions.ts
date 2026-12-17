@@ -23,7 +23,7 @@ export async function getReminderPreference() {
   const { preference, timezone } = await getSettings.execute(user.id);
   return {
     ...(preference?.toPersistence() ?? {
-      enabled: false,
+      enabled: true,
       emailEnabled: true,
       reminderTime: "19:00:00",
     }),

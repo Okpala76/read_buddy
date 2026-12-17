@@ -14,6 +14,7 @@ import {
   readingFriends,
   readingSessions,
   reminderPreferences,
+  socialPreferences,
   streakPartnerships,
   streakNudges,
   nudgeEmailDeliveries,
@@ -141,13 +142,24 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       expect((await delivery())?.attemptCount).toBe(2);
     });
     it.each(["emailEnabled", "enabled"] as const)(
-      "honors disabled %s at dispatch without removing the in-app nudge",
+      "sends nudges independently of daily reminder %s",
       async (field) => {
         await queue();
         await db
           .update(reminderPreferences)
           .set({ [field]: false })
           .where(eq(reminderPreferences.userId, recipientId));
+        expect((await process()).sent).toBe(1);
+        expect(sender.sendNudge).toHaveBeenCalledOnce();
+      },
+    );
+    it.each(["nudgeEmail", "receiveNudges"] as const)(
+      "honors disabled %s at dispatch without removing the in-app nudge",
+      async (field) => {
+        await queue();
+        await db
+          .insert(socialPreferences)
+          .values({ userId: recipientId, [field]: false });
         expect((await process()).skipped).toBe(1);
         expect(sender.sendNudge).not.toHaveBeenCalled();
         expect(await delivery()).toMatchObject({

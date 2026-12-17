@@ -114,6 +114,22 @@ describe("PushNotificationSettings", () => {
     );
   });
 
+  it("allows permission setup before the service worker is registered", async () => {
+    const { requestPermission, subscribe } = configureBrowser({
+      permission: "default",
+    });
+    vi.mocked(navigator.serviceWorker.getRegistration).mockResolvedValueOnce(
+      undefined,
+    );
+    render(<PushNotificationSettings vapidPublicKey="AQAB" />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /enable on this device/i }),
+    );
+    await waitFor(() => expect(requestPermission).toHaveBeenCalledOnce());
+    await waitFor(() => expect(subscribe).toHaveBeenCalledOnce());
+    await waitFor(() => expect(actionMocks.register).toHaveBeenCalledOnce());
+  });
+
   it("restores an existing subscription without requesting permission", async () => {
     const existingSubscription = createSubscription();
     const { requestPermission } = configureBrowser({

@@ -60,6 +60,7 @@ describe("installed PWA notification activation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    window.sessionStorage.clear();
     configure();
   });
   afterEach(cleanup);
@@ -83,6 +84,24 @@ describe("installed PWA notification activation", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("prompts a supported desktop installation", async () => {
+    mocks.usePwaInstall.mockReturnValueOnce({
+      installed: true,
+      ready: true,
+      platform: "desktop",
+    });
+    render(<InstalledPushActivation vapidPublicKey="AQAB" />);
+    expect(await screen.findByText("Get your reading reminders")).toBeVisible();
+  });
+
+  it("prompts even if the service worker is not registered yet", async () => {
+    vi.mocked(navigator.serviceWorker.getRegistration).mockResolvedValueOnce(
+      undefined,
+    );
+    render(<InstalledPushActivation vapidPublicKey="AQAB" />);
+    expect(await screen.findByText("Get your reading reminders")).toBeVisible();
+  });
+
   it("does not prompt an already-subscribed installed app", async () => {
     const { getSubscription } = configure({
       permission: "granted",
@@ -103,7 +122,7 @@ describe("installed PWA notification activation", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("respects dismissal on subsequent mounts while leaving Reminders accessible", async () => {
+  it("respects dismissal for the current session", async () => {
     const view = render(<InstalledPushActivation vapidPublicKey="AQAB" />);
     fireEvent.click(
       await screen.findByRole("button", { name: "Not now / Done" }),

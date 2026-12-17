@@ -14,6 +14,7 @@ import {
   readingFriends,
   streakPartnerships,
   reminderPreferences,
+  socialPreferences,
   users,
 } from "@/db/schema";
 import { ProcessBuddyEmails } from "../application/process-buddy-emails";
@@ -186,16 +187,32 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       expect(await repo.skipReason(claim)).toBe("INVITATION_INACTIVE");
     });
     it.each(["emailEnabled", "enabled"] as const)(
-      "respects disabled %s",
+      "sends friend invitations independently of daily reminder %s",
       async (flag) => {
         await inviteFriend();
         await db
           .insert(reminderPreferences)
           .values({ userId: recipient, [flag]: false });
         const [claim] = await repo.claimDue(new Date(), 20, owner);
-        expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
+        expect(await repo.skipReason(claim)).toBeNull();
       },
     );
+    it("respects a specific friend invitation email opt-out", async () => {
+      await inviteFriend();
+      await db
+        .insert(socialPreferences)
+        .values({ userId: recipient, friendInviteEmail: false });
+      const [claim] = await repo.claimDue(new Date(), 20, owner);
+      expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
+    });
+    it("respects a separate streak buddy email opt-out", async () => {
+      await inviteStreak();
+      await db
+        .insert(socialPreferences)
+        .values({ userId: recipient, streakBuddyEmail: false });
+      const [claim] = await repo.claimDue(new Date(), 20, owner);
+      expect(await repo.skipReason(claim)).toBe("EMAIL_DISABLED");
+    });
     it("skips changed recipient addresses", async () => {
       await inviteFriend();
       const [claim] = await repo.claimDue(new Date(), 20, owner);
