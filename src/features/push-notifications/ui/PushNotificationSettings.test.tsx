@@ -115,20 +115,70 @@ describe("PushNotificationSettings", () => {
   });
 
   it("allows permission setup before the service worker is registered", async () => {
-    const { requestPermission, subscribe } = configureBrowser({
+    const { registration, requestPermission, subscribe } = configureBrowser({
       permission: "default",
     });
     vi.mocked(navigator.serviceWorker.getRegistration).mockResolvedValueOnce(
       undefined,
     );
+    let resolveReady!: (value: ServiceWorkerRegistration) => void;
+    Object.defineProperty(navigator.serviceWorker, "ready", {
+      value: new Promise<ServiceWorkerRegistration>((resolve) => {
+        resolveReady = resolve;
+      }),
+    });
     render(<PushNotificationSettings vapidPublicKey="AQAB" />);
     fireEvent.click(
       await screen.findByRole("button", { name: /enable on this device/i }),
     );
-    await waitFor(() => expect(requestPermission).toHaveBeenCalledOnce());
+
+    // Permission must be requested synchronously in the user gesture,
+    // even when the worker has not become ready yet.
+    expect(requestPermission).toHaveBeenCalledOnce();
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(actionMocks.register).not.toHaveBeenCalled();
+
+    resolveReady(registration);
     await waitFor(() => expect(subscribe).toHaveBeenCalledOnce());
-    await waitFor(() => expect(actionMocks.register).toHaveBeenCalledOnce());
+    await waitFor(() =>
+      expect(actionMocks.register).toHaveBeenCalledWith({
+        endpoint: "https://fcm.googleapis.com/fcm/send/device-a",
+        keys: {
+          p256dh: "p256dh_key_value_123",
+          auth: "auth_key_value_123",
+        },
+        userAgent: navigator.userAgent,
+      }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /notifications are enabled on this device/i,
+    );
   });
+
+  it.each(["denied", "default"] as const)(
+    "does not subscribe when the permission request returns %s",
+    async (decision) => {
+      const { requestPermission, subscribe } = configureBrowser({
+        permission: "default",
+      });
+      requestPermission.mockResolvedValueOnce(decision);
+      render(<PushNotificationSettings vapidPublicKey="AQAB" />);
+      const button = await screen.findByRole("button", {
+        name: /enable on this device/i,
+      });
+      fireEvent.click(button);
+      await waitFor(() => expect(requestPermission).toHaveBeenCalledOnce());
+      if (decision === "denied") {
+        expect(
+          await screen.findByText(/blocked in your browser settings/i),
+        ).toBeVisible();
+      } else {
+        await waitFor(() => expect(button).toBeEnabled());
+      }
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(actionMocks.register).not.toHaveBeenCalled();
+    },
+  );
 
   it("restores an existing subscription without requesting permission", async () => {
     const existingSubscription = createSubscription();

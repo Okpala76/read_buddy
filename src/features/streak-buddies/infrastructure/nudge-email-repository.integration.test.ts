@@ -153,6 +153,20 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         expect(sender.sendNudge).toHaveBeenCalledOnce();
       },
     );
+    it("sends nudges with no reminder row and unrelated social email opt-outs", async () => {
+      await db
+        .delete(reminderPreferences)
+        .where(eq(reminderPreferences.userId, recipientId));
+      await db.insert(socialPreferences).values({
+        userId: recipientId,
+        friendInviteEmail: false,
+        streakBuddyEmail: false,
+      });
+      await queue();
+      expect((await process()).sent).toBe(1);
+      expect(sender.sendNudge).toHaveBeenCalledOnce();
+      expect(await delivery()).toMatchObject({ status: "SENT" });
+    });
     it.each(["nudgeEmail", "receiveNudges"] as const)(
       "honors disabled %s at dispatch without removing the in-app nudge",
       async (field) => {

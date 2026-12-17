@@ -163,6 +163,7 @@ jobs:
           src/features/streak-buddies/infrastructure/milestone-repository.integration.test.ts
           src/features/streak-buddies/infrastructure/nudge-email-repository.integration.test.ts
           src/features/social-notifications/infrastructure/notification-repository.integration.test.ts
+          src/features/social-notifications/infrastructure/social-email-settings.integration.test.ts
           src/features/social-notifications/infrastructure/panel-repository.integration.test.ts
           src/features/book-documents/infrastructure/digital-book-repository.integration.test.ts
           src/features/book-documents/infrastructure/epub-reading-repository.integration.test.ts
