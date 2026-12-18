@@ -4,6 +4,7 @@ export interface BookView {
   id: string;
   title: string;
   author: string;
+  physicalPagesConfirmed?: boolean;
   totalPages: number;
   currentPage: number;
   status: BookStatus;
@@ -31,6 +32,7 @@ export function toBookView(book: Book): BookView {
     id: persisted.id,
     title: persisted.title,
     author: persisted.author,
+    physicalPagesConfirmed: persisted.physicalPagesConfirmed,
     totalPages: persisted.totalPages,
     currentPage: persisted.currentPage,
     status: persisted.status,

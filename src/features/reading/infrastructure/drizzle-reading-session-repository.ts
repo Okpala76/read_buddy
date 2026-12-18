@@ -192,6 +192,10 @@ export class DrizzleReadingSessionRepository implements ReadingSessionRepository
         throw new Error(
           "Use the EPUB reader to log locations instead of paper pages.",
         );
+      if (!currentBook.physicalPagesConfirmed)
+        throw new Error(
+          "Enter your physical book’s page count before logging pages.",
+        );
       const startPage = currentBook.currentPage;
       if (!Number.isInteger(input.endPage) || input.endPage <= startPage) {
         throw new Error(

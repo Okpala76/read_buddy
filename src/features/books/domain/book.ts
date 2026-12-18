@@ -9,6 +9,7 @@ export interface BookProps {
   userId: string;
   title: string;
   author: string;
+  physicalPagesConfirmed?: boolean;
   totalPages: number;
   currentPage: number;
   status: BookStatus;

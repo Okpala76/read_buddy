@@ -4,11 +4,15 @@
  * Never add the percentages or use the PDF viewing position.
  */
 export function overallConfirmedProgress(
-  physical: { currentPage: number; totalPages: number },
+  physical: {
+    physicalPagesConfirmed?: boolean;
+    currentPage: number;
+    totalPages: number;
+  },
   pdf?: { confirmedPage: number; pageCount: number; viewedPage?: number },
 ): number {
   const physicalFraction =
-    physical.totalPages > 0
+    physical.physicalPagesConfirmed !== false && physical.totalPages > 0
       ? Math.max(0, Math.min(1, physical.currentPage / physical.totalPages))
       : 0;
   const pdfFraction =

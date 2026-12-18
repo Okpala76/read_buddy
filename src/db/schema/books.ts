@@ -24,6 +24,9 @@ export const books = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     author: text("author").notNull(),
+    physicalPagesConfirmed: boolean("physical_pages_confirmed")
+      .notNull()
+      .default(true),
     totalPages: integer("total_pages").notNull(),
     currentPage: integer("current_page").notNull().default(0),
     status: bookStatus("status").notNull().default("QUEUED"),

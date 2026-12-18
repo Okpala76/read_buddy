@@ -264,17 +264,31 @@ it("offers both reading paths and ignores unconfirmed PDF navigation", () => {
 it("sets a print range even before a legacy PDF has a confirmed page count", async () => {
   const { attachPhysicalCopy } = await import("../book-actions");
   render(
-    <BookCard book={{ ...baseBook, currentPage: 0, documentFormat: "PDF" }} />,
+    <BookCard
+      book={{
+        ...baseBook,
+        physicalPagesConfirmed: false,
+        currentPage: 0,
+        documentFormat: "PDF",
+      }}
+    />,
   );
   fireEvent.click(screen.getByText("Set up physical copy"));
+  expect(screen.getByLabelText(/How many pages/)).toHaveValue(null);
+  expect(screen.queryByText(/Print page/)).toBeNull();
+  expect(
+    screen.getByRole("link", { name: "Add physical copy" }),
+  ).toHaveAttribute("href", "/sessions");
   fireEvent.change(screen.getByLabelText("Next physical page"), {
     target: { value: "12" },
   });
-  fireEvent.change(screen.getByLabelText("Final physical page"), {
+  fireEvent.change(screen.getByLabelText(/How many pages/), {
     target: { value: "234" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Save physical copy" }));
-  expect(await screen.findByText(/Saved. Use Log reading/)).toBeVisible();
+  expect(
+    await screen.findByText(/Saved. Use Log physical pages/),
+  ).toBeVisible();
   expect(attachPhysicalCopy).toHaveBeenCalledWith({
     bookId: baseBook.id,
     firstPage: 12,
