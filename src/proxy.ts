@@ -5,16 +5,19 @@ import {
   type NextRequest,
 } from "next/server";
 
+import { legacyHosts } from "./lib/pwa/legacy-hosts";
+
 const authenticate = clerkMiddleware();
-const legacyHosts = new Set([
-  "read-buddy-eight.vercel.app",
-  "read-buddy.ogalandlord.com.ng",
-]);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   // The existing VPS scheduler calls this authenticated endpoint directly.
   const legacyScheduler = request.nextUrl.pathname === "/api/cron/reminders";
   if (legacyHosts.has(request.nextUrl.hostname) && !legacyScheduler) {
+    // Installed copies must validate the nonce before attempting navigation.
+    // A cross-origin redirect here looks like a network failure to fetch().
+    if (request.nextUrl.pathname === "/api/connection") {
+      return NextResponse.next();
+    }
     const canonicalUrl = request.nextUrl.clone();
     canonicalUrl.protocol = "https:";
     canonicalUrl.hostname = "www.readon.com.ng";
