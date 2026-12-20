@@ -94,6 +94,7 @@ export function StreakPartnerships({
           {incoming.map((p) => (
             <article
               key={p.id}
+              id={`streak-invite-${p.id}`}
               className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
             >
               <div>

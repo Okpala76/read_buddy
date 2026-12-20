@@ -21,11 +21,16 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   auth: vi.fn(),
   schedule: vi.fn(),
+  push: vi.fn(),
   failQueue: false,
 }));
 vi.mock("@/lib/auth/server", () => ({ requireAuth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("./dispatch-buddy-emails", () => ({ scheduleBuddyEmails: m.schedule }));
+vi.mock(
+  "@/features/push-notifications/infrastructure/schedule-invite-push",
+  () => ({ scheduleInvitePush: m.push }),
+);
 vi.mock("./queue-buddy-emails", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./queue-buddy-emails")>();
   return {
@@ -122,6 +127,11 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         },
       ]);
       expect(m.schedule).toHaveBeenCalledWith(owner);
+      expect(m.push).toHaveBeenCalledExactlyOnceWith(
+        "FRIEND_INVITE",
+        recipient,
+        friendId,
+      );
     });
     it("does not duplicate emails on concurrent friend requests", async () => {
       const result = await Promise.allSettled([
@@ -134,9 +144,16 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         .from(deliveries)
         .where(eq(deliveries.actorId, owner));
       expect(queued).toHaveLength(1);
+      expect(m.push).toHaveBeenCalledTimes(1);
     });
     it("queues a streak invitation, then confirms acceptance to both buddies once", async () => {
       const partnershipId = await inviteStreak();
+      expect(m.push).toHaveBeenNthCalledWith(
+        2,
+        "STREAK_INVITE",
+        recipient,
+        partnershipId,
+      );
       expect(
         (await rows()).filter((r) => r.kind === "STREAK_INVITE"),
       ).toMatchObject([
@@ -148,6 +165,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         streak.respondToStreakInvitation({ partnershipId, decision: "ACTIVE" }),
       ]);
       expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect(m.push).toHaveBeenCalledTimes(2);
       const queued = await rows(),
         confirmed = queued.filter((r) => r.kind === "STREAK_ACCEPTED");
       expect(confirmed).toHaveLength(2);

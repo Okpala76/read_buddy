@@ -4,6 +4,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { scheduleInvitePush } from "@/features/push-notifications/infrastructure/schedule-invite-push";
 import { db } from "@/db/client";
 import { readingFriends, streakPartnerships, users } from "@/db/schema";
 import { queueBuddyEmails } from "../infrastructure/queue-buddy-emails";
@@ -100,7 +101,7 @@ export async function getStreakPartnerships(): Promise<
 export async function inviteStreakBuddy(input: unknown) {
   const user = await requireAuth();
   const { friendshipId } = friendshipInput.parse(input);
-  await database().transaction(async (tx) => {
+  const invitation = await database().transaction(async (tx) => {
     const friends = await tx
       .select()
       .from(readingFriends)
@@ -157,18 +158,20 @@ export async function inviteStreakBuddy(input: unknown) {
         .returning({ id: streakPartnerships.id });
       partnershipId = created.id;
     }
+    const recipientId =
+      friends[0].userLowId === user.id
+        ? friends[0].userHighId
+        : friends[0].userLowId;
     await queueBuddyEmails(tx, {
       kind: "STREAK_INVITE",
       friendshipId,
       partnershipId,
       actorId: user.id,
-      recipientIds: [
-        friends[0].userLowId === user.id
-          ? friends[0].userHighId
-          : friends[0].userLowId,
-      ],
+      recipientIds: [recipientId],
     });
+    return { id: partnershipId, recipientId };
   });
+  scheduleInvitePush("STREAK_INVITE", invitation.recipientId, invitation.id);
   scheduleBuddyEmails(user.id);
   revalidatePath("/friends");
 }
