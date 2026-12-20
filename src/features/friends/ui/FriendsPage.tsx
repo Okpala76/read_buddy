@@ -207,6 +207,7 @@ export function FriendsPage({
             {incoming.map((r) => (
               <article
                 key={r.requestId}
+                id={`friend-invite-${r.requestId}`}
                 className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
               >
                 <div>

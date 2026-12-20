@@ -23,6 +23,22 @@ export function createReadingReminderPushNotification(
   };
 }
 
+export type InvitePushKind = "FRIEND_INVITE" | "STREAK_INVITE";
+
+export function createInvitePushNotification(
+  kind: InvitePushKind,
+  requestId: string,
+): PushNotificationPayload {
+  const friend = kind === "FRIEND_INVITE";
+  const target = friend ? "friend-invite" : "streak-invite";
+  return {
+    title: friend ? "New friend request" : "New streak buddy invite",
+    body: "Open ReadOn to review the invitation.",
+    url: `/friends#${target}-${encodeURIComponent(requestId)}`,
+    tag: `${target}-${requestId}`,
+  };
+}
+
 const DEFAULT_PUSH_NOTIFICATION: PushNotificationPayload = {
   title: "ReadOn",
   body: "Open ReadOn to continue.",

@@ -96,6 +96,27 @@ describe("ScheduledPushNotificationService", () => {
     );
   });
 
+  it("sends a social payload only to the intended recipient's devices", async () => {
+    const phone = subscription("phone", "recipient");
+    vi.mocked(repository.listActiveForUser).mockResolvedValue([phone]);
+    vi.mocked(sender.send).mockResolvedValue({ status: "ACCEPTED" });
+    const service = new ScheduledPushNotificationService(repository, sender);
+    const payload = {
+      title: "New friend request",
+      body: "Open ReadOn to review the invitation.",
+      url: "/friends#friend-invite-request-id",
+      tag: "friend-invite-request-id",
+    };
+
+    await expect(
+      service.sendToUser("recipient", "request-id", payload),
+    ).resolves.toMatchObject({ status: "ACCEPTED", accepted: 1 });
+    expect(repository.listActiveForUser).toHaveBeenCalledExactlyOnceWith(
+      "recipient",
+    );
+    expect(sender.send).toHaveBeenCalledExactlyOnceWith(phone, payload);
+  });
+
   it("succeeds once when one device accepts and another is gone", async () => {
     const phone = subscription("phone");
     const expired = subscription("expired");
