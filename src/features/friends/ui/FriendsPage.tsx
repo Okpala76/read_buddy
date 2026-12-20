@@ -4,6 +4,16 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Search, UserRoundPlus, UsersRound, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { inviteStreakBuddy } from "@/features/streak-buddies/ui/streak-actions";
 import { StreakPartnerships } from "@/features/streak-buddies/ui/StreakPartnerships";
 import type { StreakPartnershipView } from "@/features/streak-buddies/ui/streak-actions";
 import {
@@ -24,6 +34,7 @@ export function FriendsPage({
   partnerships: StreakPartnershipView[];
 }) {
   const router = useRouter();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searched, setSearched] = useState(false);
@@ -36,7 +47,30 @@ export function FriendsPage({
   const outgoing = relationships.filter(
     (r) => r.status === "PENDING" && r.direction === "outgoing",
   );
-  const friends = relationships.filter((r) => r.status === "ACCEPTED");
+  const byFriend = new Map(
+    partnerships.map((partnership) => [partnership.friendshipId, partnership]),
+  );
+  const friends = relationships.filter((r) => {
+    const status = byFriend.get(r.requestId)?.status;
+    return (
+      r.status === "ACCEPTED" && status !== "ACTIVE" && status !== "PAUSED"
+    );
+  });
+  const incomingCount =
+    incoming.length +
+    partnerships.filter(
+      (p) => p.status === "PENDING" && p.direction === "incoming",
+    ).length;
+  const hasRequests =
+    incomingCount > 0 ||
+    outgoing.length > 0 ||
+    partnerships.some((p) => p.status === "PENDING");
+
+  function removeFriend(requestId: string, name: string) {
+    if (window.confirm(`Remove ${name} from your friends?`)) {
+      execute(() => removeFriendship({ requestId }), "Friend removed.");
+    }
+  }
 
   function execute(action: () => Promise<unknown>, successful: string) {
     setError(null);
@@ -78,131 +112,230 @@ export function FriendsPage({
   }
 
   return (
-    <div className="space-y-9">
-      <header className="max-w-2xl">
-        <p className="text-primary text-sm font-medium">Reading Buddies</p>
-        <h1 className="text-foreground mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Friends & streak buddies
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
+          Friends
         </h1>
-        <p className="text-muted-foreground mt-2">
-          Connect with readers and invite individual friends to build a reading
-          streak together. Friendships and streak partnerships require separate
-          acceptance.
-        </p>
-      </header>
-
-      {error && (
-        <p
-          role="alert"
-          className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-3 text-sm"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="bg-primary/10 text-primary rounded-xl p-3 text-sm"
-        >
-          {notice}
-        </p>
-      )}
-
-      <section className="border-border bg-card space-y-4 rounded-2xl border p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <UserRoundPlus className="text-primary size-5" aria-hidden="true" />
-          <h2 className="text-lg font-semibold">Find reading friends</h2>
-        </div>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            lookup();
+        <Sheet
+          open={searchOpen}
+          onOpenChange={(open) => {
+            setSearchOpen(open);
+            setSearch("");
+            setResults([]);
+            setSearched(false);
+            setError(null);
+            setNotice(null);
           }}
-          className="flex flex-col gap-2 sm:flex-row"
         >
-          <label htmlFor="friend-search" className="sr-only">
-            Search readers by name or exact email
-          </label>
-          <input
-            id="friend-search"
-            type="search"
-            minLength={3}
-            maxLength={100}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setSearched(false);
-              setResults([]);
-            }}
-            placeholder="Name or exact email address"
-            className="border-input bg-background min-h-11 w-full rounded-lg border px-3 text-sm sm:flex-1"
-          />
-          <button
-            type="submit"
-            disabled={pending}
-            className="motion-press bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium disabled:opacity-50"
+          <SheetTrigger asChild>
+            <Button className="min-h-11">
+              <UserRoundPlus className="size-4" aria-hidden="true" />
+              Add friend
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="bottom"
+            className="max-h-[85dvh] space-y-4 overflow-y-auto p-4 sm:mx-auto sm:max-w-lg sm:p-6"
           >
-            <Search className="size-4" aria-hidden="true" />
-            Search
-          </button>
-        </form>
-        {searched &&
-          (results.length ? (
-            <ul className="divide-border divide-y">
-              {results.map((person) => (
-                <li
-                  key={person.id}
-                  className="flex items-center justify-between gap-3 py-3"
-                >
-                  <span className="font-medium">{person.name}</span>
-                  {person.relationship === "NONE" ? (
-                    <button
-                      disabled={pending}
-                      type="button"
-                      onClick={() =>
-                        execute(
-                          () => sendFriendRequest({ userId: person.id }),
-                          "Friend request sent.",
-                        )
-                      }
-                      className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"
-                    >
-                      Add friend
-                    </button>
-                  ) : (
-                    <span className="text-muted-foreground text-xs">
-                      {person.relationship === "ACCEPTED"
-                        ? "Already friends"
-                        : person.relationship === "DECLINED"
-                          ? "Request declined"
-                          : person.direction === "incoming"
-                            ? "Sent you a request below"
-                            : "Request pending"}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              No readers found. Try another name or an exact email.
-            </p>
-          ))}
-        <p className="text-muted-foreground text-xs">
-          Only display names appear in results. Your email address is not shown
-          to other readers.
-        </p>
-      </section>
+            <SheetHeader className="pr-12 text-left">
+              <SheetTitle>Add friend</SheetTitle>
+              <SheetDescription>
+                Search by name or exact email.
+              </SheetDescription>
+            </SheetHeader>
+            {error && (
+              <p
+                role="alert"
+                className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-3 text-sm"
+              >
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p
+                role="status"
+                className="bg-primary/10 text-primary rounded-xl p-3 text-sm"
+              >
+                {notice}
+              </p>
+            )}
 
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                lookup();
+              }}
+              className="flex flex-col gap-2 sm:flex-row"
+            >
+              <label htmlFor="friend-search" className="sr-only">
+                Search readers by name or exact email
+              </label>
+              <input
+                id="friend-search"
+                type="search"
+                minLength={3}
+                maxLength={100}
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setSearched(false);
+                  setResults([]);
+                }}
+                placeholder="Name or exact email address"
+                className="border-input bg-background min-h-11 w-full rounded-lg border px-3 text-sm sm:flex-1"
+              />
+              <button
+                type="submit"
+                disabled={pending}
+                className="motion-press bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium disabled:opacity-50"
+              >
+                <Search className="size-4" aria-hidden="true" />
+                Search
+              </button>
+            </form>
+            {searched &&
+              (results.length ? (
+                <ul className="divide-border divide-y">
+                  {results.map((person) => (
+                    <li
+                      key={person.id}
+                      className="flex items-center justify-between gap-3 py-3"
+                    >
+                      <span className="min-w-0 font-medium break-words">
+                        {person.name}
+                      </span>
+                      {person.relationship === "NONE" ? (
+                        <button
+                          disabled={pending}
+                          type="button"
+                          onClick={() =>
+                            execute(
+                              () => sendFriendRequest({ userId: person.id }),
+                              "Friend request sent.",
+                            )
+                          }
+                          className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                        >
+                          Add friend
+                        </button>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">
+                          {person.relationship === "ACCEPTED"
+                            ? "Already friends"
+                            : person.relationship === "DECLINED"
+                              ? "Request declined"
+                              : person.direction === "incoming"
+                                ? "Incoming request"
+                                : "Request pending"}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  No readers found. Try another name or an exact email.
+                </p>
+              ))}
+          </SheetContent>
+        </Sheet>
+      </header>
+      {!searchOpen && (
+        <>
+          {error && (
+            <p
+              role="alert"
+              className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-3 text-sm"
+            >
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p
+              role="status"
+              className="bg-primary/10 text-primary rounded-xl p-3 text-sm"
+            >
+              {notice}
+            </p>
+          )}
+        </>
+      )}
+      {hasRequests && (
+        <Link
+          href="#friend-requests"
+          className="text-primary inline-flex min-h-11 items-center text-sm font-semibold underline"
+        >
+          {incomingCount > 0 ? `Requests (${incomingCount})` : "Sent requests"}
+        </Link>
+      )}
+      <StreakPartnerships
+        partnerships={partnerships}
+        section="buddies"
+        onRemoveFriend={removeFriend}
+      />
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">
-          Requests {incoming.length > 0 ? `(${incoming.length})` : ""}
-        </h2>
-        {incoming.length === 0 && outgoing.length === 0 ? (
+        <div className="flex items-center gap-2">
+          <UsersRound className="text-primary size-5" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Friends</h2>
+        </div>
+        {friends.length === 0 ? (
           <p className="text-muted-foreground rounded-xl border p-5 text-sm">
-            No pending friend requests yet.
+            No other friends yet.
           </p>
         ) : (
+          <ul className="space-y-3">
+            {friends.map((r) => (
+              <li
+                key={r.requestId}
+                className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+              >
+                <div>
+                  <p className="font-semibold">{r.name}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(!byFriend.has(r.requestId) ||
+                    byFriend.get(r.requestId)?.status === "ENDED") && (
+                    <Button
+                      variant="outline"
+                      className="min-h-11"
+                      disabled={pending}
+                      onClick={() =>
+                        execute(
+                          () =>
+                            inviteStreakBuddy({ friendshipId: r.requestId }),
+                          "Reading nudge invite sent.",
+                        )
+                      }
+                    >
+                      Enable reading nudges
+                    </Button>
+                  )}
+                  <button
+                    disabled={pending}
+                    onClick={() => {
+                      removeFriend(r.requestId, r.name);
+                    }}
+                    className="text-muted-foreground min-h-11 rounded-lg border px-3 text-sm disabled:opacity-50"
+                  >
+                    Remove friend
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {hasRequests && (
+        <section
+          id="friend-requests"
+          aria-labelledby="friend-requests-heading"
+          className="space-y-3"
+        >
+          <h2 id="friend-requests-heading" className="text-xl font-semibold">
+            Requests
+          </h2>
           <div className="space-y-3">
             {incoming.map((r) => (
               <article
@@ -212,9 +345,6 @@ export function FriendsPage({
               >
                 <div>
                   <p className="font-semibold">{r.name}</p>
-                  <p className="text-muted-foreground text-sm">
-                    Wants to connect with you
-                  </p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -262,7 +392,7 @@ export function FriendsPage({
                 <div>
                   <p className="font-semibold">{r.name}</p>
                   <p className="text-muted-foreground text-sm">
-                    Invitation awaiting a reply
+                    Sent · Pending
                   </p>
                 </div>
                 <button
@@ -279,58 +409,20 @@ export function FriendsPage({
                 </button>
               </article>
             ))}
+            <StreakPartnerships
+              partnerships={partnerships}
+              section="requests"
+              onRemoveFriend={removeFriend}
+            />
           </div>
-        )}
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <UsersRound className="text-primary size-5" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">
-            Your friends ({friends.length})
-          </h2>
-        </div>
-        {friends.length === 0 ? (
-          <p className="text-muted-foreground rounded-xl border p-5 text-sm">
-            No reading friends yet. Search above to invite someone.
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {friends.map((r) => (
-              <li
-                key={r.requestId}
-                className="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
-              >
-                <div>
-                  <p className="font-semibold">{r.name}</p>
-                  <p className="text-muted-foreground text-xs">
-                    Reading friend · Invite to a streak journey below
-                  </p>
-                </div>
-                <button
-                  disabled={pending}
-                  onClick={() => {
-                    if (window.confirm(`Remove ${r.name} from your friends?`))
-                      execute(
-                        () => removeFriendship({ requestId: r.requestId }),
-                        "Friend removed.",
-                      );
-                  }}
-                  className="text-muted-foreground min-h-11 rounded-lg border px-3 text-sm disabled:opacity-50"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <p>
-        <Link href="/notifications" className="text-primary underline">
-          View encouragement and reactions in Notifications
-        </Link>
-      </p>
-      <StreakPartnerships friends={relationships} partnerships={partnerships} />
+        </section>
+      )}
+      <Link
+        href="/notifications"
+        className="text-primary inline-flex min-h-11 items-center text-sm underline"
+      >
+        Notifications
+      </Link>
     </div>
   );
 }
