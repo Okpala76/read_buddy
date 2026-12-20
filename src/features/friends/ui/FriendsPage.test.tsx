@@ -1,1 +1,118 @@
-YVcxd2IzSjBJSHNLSUNCamJHVmhiblZ3TEFvZ0lHWnBjbVZGZG1WdWRDd0tJQ0J5Wlc1a1pYSXNDaUFnYzJOeVpXVnVMQW9nSUhkaGFYUkdiM0lzQ2lBZ2QybDBhR2x1TEFwOUlHWnliMjBnSWtCMFpYTjBhVzVuTFd4cFluSmhjbmt2Y21WaFkzUWlPd3BwYlhCdmNuUWdleUJoWm5SbGNrVmhZMmdzSUdWNGNHVmpkQ3dnYVhRc0lIWnBJSDBnWm5KdmJTQWlkbWwwWlhOMElqc0thVzF3YjNKMElIUjVjR1VnZXlCR2NtbGxibVJXYVdWM0lIMGdabkp2YlNBaUxpOW1jbWxsYm1RdFlXTjBhVzl1Y3lJN0NtbHRjRzl5ZENCMGVYQmxJSHNnVTNSeVpXRnJVR0Z5ZEc1bGNuTm9hWEJXYVdWM0lIMGdabkp2YlNBaVFDOW1aV0YwZFhKbGN5OXpkSEpsWVdzdFluVmtaR2xsY3k5MWFTOXpkSEpsWVdzdFlXTjBhVzl1Y3lJN0NtbHRjRzl5ZENCN0lFWnlhV1Z1WkhOUVlXZGxJSDBnWm5KdmJTQWlMaTlHY21sbGJtUnpVR0ZuWlNJN0NncGpiMjV6ZENCdGIyTnJjeUE5SUhacExtaHZhWE4wWldRb0tDa2dQVDRnS0hzS0lDQnNiMjlyZFhBNklIWnBMbVp1S0Nrc0NpQWdjbVZ6Y0c5dVpEb2dkbWt1Wm00b0tTd0tJQ0JpZFdSa2VWSmxjM0J2Ym1RNklIWnBMbVp1S0Nrc0NpQWdjbVZtY21WemFEb2dkbWt1Wm00b0tTd0tmU2twT3dwMmFTNXRiMk5yS0NKdVpYaDBMMjVoZG1sbllYUnBiMjRpTENBb0tTQTlQaUFvZXdvZ0lIVnpaVkp2ZFhSbGNqb2dLQ2tnUFQ0Z0tIc2djbVZtY21WemFEb2diVzlqYTNNdWNtVm1jbVZ6YUNCOUtTd0tmU2twT3dwMmFTNXRiMk5yS0NJdUwyWnlhV1Z1WkMxaFkzUnBiMjV6SWl3Z0tDa2dQVDRnS0hzS0lDQm1hVzVrVW1WaFpHbHVaMFp5YVdWdVpITTZJRzF2WTJ0ekxteHZiMnQxY0N3S0lDQnlaWE53YjI1a1ZHOUdjbWxsYm1SU1pYRjFaWE4wT2lCdGIyTnJjeTV5WlhOd2IyNWtMQW9nSUhKbGJXOTJaVVp5YVdWdVpITm9hWEE2SUhacExtWnVLQ2tzQ2lBZ2MyVnVaRVp5YVdWdVpGSmxjWFZsYzNRNklIWnBMbVp1S0Nrc0NuMHBLVHNLZG1rdWJXOWpheWdpUUM5bVpXRjBkWEpsY3k5emRISmxZV3N0WW5Wa1pHbGxjeTkxYVM5emRISmxZV3N0WVdOMGFXOXVjeUlzSUNncElEMCtJQ2g3Q2lBZ2FXNTJhWFJsVTNSeVpXRnJRblZrWkhrNklIWnBMbVp1S0Nrc0NpQWdiV0Z1WVdkbFUzUnlaV0ZyVUdGeWRHNWxjbk5vYVhBNklIWnBMbVp1S0Nrc0NpQWdjbVZ6Y0c5dVpGUnZVM1J5WldGclNXNTJhWFJoZEdsdmJqb2diVzlqYTNNdVluVmtaSGxTWlhOd2IyNWtMQXA5S1NrN0NncGpiMjV6ZENCaWRXUmtlVG9nUm5KcFpXNWtWbWxsZHlBOUlIc0tJQ0J5WlhGMVpYTjBTV1E2SUNKbWNtbGxibVF0WW5Wa1pIa2lMQW9nSUhWelpYSkpaRG9nSW1KMVpHUjVJaXdLSUNCdVlXMWxPaUFpUVhsdklpd0tJQ0J6ZEdGMGRYTTZJQ0pCUTBORlVGUkZSQ0lzQ2lBZ1pHbHlaV04wYVc5dU9pQWlabkpwWlc1a2N5SXNDbjA3Q21OdmJuTjBJR0ZqZEdsMlpUb2dVM1J5WldGclVHRnlkRzVsY25Ob2FYQldhV1YzSUQwZ2V3b2dJR2xrT2lBaVluVmtaSGt0TVNJc0NpQWdabkpwWlc1a2MyaHBjRWxrT2lCaWRXUmtlUzV5WlhGMVpYTjBTV1FzQ2lBZ2NHRnlkRzVsY2tsa09pQmlkV1JrZVM1MWMyVnlTV1FzQ2lBZ2NHRnlkRzVsY2s1aGJXVTZJR0oxWkdSNUxtNWhiV1VzQ2lBZ2MzUmhkSFZ6T2lBaVFVTlVTVlpGSWl3S0lDQmthWEpsWTNScGIyNDZJQ0poWTJObGNIUmxaQ0lzQ2lBZ1kyRnVVbVZ6ZFcxbE9pQm1ZV3h6WlN3S0lDQndZWFZ6WldSQ2VWbHZkVG9nWm1Gc2MyVXNDbjA3Q21GbWRHVnlSV0ZqYUNnb0tTQTlQaUI3Q2lBZ1kyeGxZVzUxY0NncE93b2dJSFpwTG5KbGMyVjBRV3hzVFc5amEzTW9LVHNLZlNrN0NncHBkQ2dpYzJodmQzTWdkR2hsSUdKMVpHUjVJR1pwY25OMElHRnVaQ0J2Ym14NUlHOXVZMlVzSUhkcGRHaHZkWFFnYzJodmQybHVaeUJ6WldGeVkyZ2diM0lnWlcxd2RIa2djbVZ4ZFdWemRITWlMQ0FvS1NBOVBpQjdDaUFnY21WdVpHVnlLQW9nSUNBZ1BFWnlhV1Z1WkhOUVlXZGxDaUFnSUNBZ0lISmxiR0YwYVc5dWMyaHBjSE05ZTF0aWRXUmtlU3dnZXlBdUxpNWlkV1JrZVN3Z2NtVnhkV1Z6ZEVsa09pQWliM1JvWlhJaUxDQnVZVzFsT2lBaVEyaHBaR2tpSUgxZGZRb2dJQ0FnSUNCd1lYSjBibVZ5YzJocGNITTllMXRoWTNScGRtVmRmUW9nSUNBZ0x6NHNDaUFnS1RzS0lDQmxlSEJsWTNRb2MyTnlaV1Z1TG1kbGRFRnNiRUo1VkdWNGRDZ2lRWGx2SWlrcExuUnZTR0YyWlV4bGJtZDBhQ2d4S1RzS0lDQmpiMjV6ZENCb1pXRmthVzVuY3lBOUlITmpjbVZsYmdvZ0lDQWdMbWRsZEVGc2JFSjVVbTlzWlNnaWFHVmhaR2x1WnlJcENpQWdJQ0F1YldGd0tDaG9aV0ZrYVc1bktTQTlQaUJvWldGa2FXNW5MblJsZUhSRGIyNTBaVzUwUHk1MGNtbHRLQ2twT3dvZ0lHVjRjR1ZqZENob1pXRmthVzVuY3lrdWRHOUZjWFZoYkNoYklrWnlhV1Z1WkhNaUxDQWlVM1J5WldGcklHSjFaR1JwWlhNaUxDQWlSbkpwWlc1a2N5SmRLVHNLSUNCbGVIQmxZM1FvYzJOeVpXVnVMbkYxWlhKNVFubFNiMnhsS0NKelpXRnlZMmhpYjNnaUtTa3VibTkwTG5SdlFtVkpibFJvWlVSdlkzVnRaVzUwS0NrN0NpQWdaWGh3WldOMEtBb2dJQ0FnYzJOeVpXVnVMbkYxWlhKNVFubFNiMnhsS0NKc2FXNXJJaXdnZXlCdVlXMWxPaUF2Y21WeGRXVnpkSE12YVNCOUtTd0tJQ0FwTG01dmRDNTBiMEpsU1c1VWFHVkViMk4xYldWdWRDZ3BPd3A5S1RzS0NtbDBLQ0p2Y0dWdWN5QnpaV0Z5WTJnZ2FXNGdZU0J1WVcxbFpDQnphR1ZsZENCaGJtUWdjbVZ6ZEc5eVpYTWdabTlqZFhNZ2IyNGdZMnh2YzJVaUxDQmhjM2x1WXlBb0tTQTlQaUI3Q2lBZ2JXOWphM011Ykc5dmEzVndMbTF2WTJ0U1pYTnZiSFpsWkZaaGJIVmxLRnRkS1RzS0lDQnlaVzVrWlhJb1BFWnlhV1Z1WkhOUVlXZGxJSEpsYkdGMGFXOXVjMmhwY0hNOWUxdGRmU0J3WVhKMGJtVnljMmhwY0hNOWUxdGRmU0F2UGlrN0NpQWdZMjl1YzNRZ2RISnBaMmRsY2lBOUlITmpjbVZsYmk1blpYUkNlVkp2YkdVb0ltSjFkSFJ2YmlJc0lIc2dibUZ0WlRvZ0lrRmtaQ0JtY21sbGJtUWlJSDBwT3dvZ0lHWnBjbVZGZG1WdWRDNWpiR2xqYXloMGNtbG5aMlZ5S1RzS0lDQmpiMjV6ZENCemFHVmxkQ0E5SUhOamNtVmxiaTVuWlhSQ2VWSnZiR1VvSW1ScFlXeHZaeUlzSUhzZ2JtRnRaVG9nSWtGa1pDQm1jbWxsYm1RaUlIMHBPd29nSUdacGNtVkZkbVZ1ZEM1amFHRnVaMlVvZDJsMGFHbHVLSE5vWldWMEtTNW5aWFJDZVZKdmJHVW9Jbk5sWVhKamFHSnZlQ0lwTENCN0NpQWdJQ0IwWVhKblpYUTZJSHNnZG1Gc2RXVTZJQ0p5WldGa1pYSWlJSDBzQ2lBZ2ZTazdDaUFnWm1seVpVVjJaVzUwTG1Oc2FXTnJLSGRwZEdocGJpaHphR1ZsZENrdVoyVjBRbmxTYjJ4bEtDSmlkWFIwYjI0aUxDQjdJRzVoYldVNklDSlRaV0Z5WTJnaUlIMHBLVHNLSUNCbGVIQmxZM1FvWVhkaGFYUWdkMmwwYUdsdUtITm9aV1YwS1M1bWFXNWtRbmxVWlhoMEtDOU9ieUJ5WldGa1pYSnpJR1p2ZFc1a0x5a3BMblJ2UW1WV2FYTnBZbXhsS0NrN0NpQWdaWGh3WldOMEtHMXZZMnR6TG14dmIydDFjQ2t1ZEc5SVlYWmxRbVZsYmtOaGJHeGxaRmRwZEdnb0luSmxZV1JsY2lJcE93b2dJR1pwY21WRmRtVnVkQzVqYkdsamF5aDNhWFJvYVc0b2MyaGxaWFFwTG1kbGRFSjVVbTlzWlNnaVluVjBkRzl1SWl3Z2V5QnVZVzFsT2lBaVEyeHZjMlVpSUgwcEtUc0tJQ0JoZDJGcGRDQjNZV2wwUm05eUtDZ3BJRDArSUdWNGNHVmpkQ2gwY21sbloyVnlLUzUwYjBoaGRtVkdiMk4xY3lncEtUc0tmU2s3Q2dwcGRDZ2lhMlZsY0hNZ2FXNWpiMjFwYm1jZ2FXNTJhWFJsSUdSbFpYQWdiR2x1YTNNZ1lXNWtJR1Y0YVhOMGFXNW5JR0ZqWTJWd2RHRnVZMlVnWVdOMGFXOXVjeUlzSUdGemVXNWpJQ2dwSUQwK0lIc0tJQ0J5Wlc1a1pYSW9DaUFnSUNBOFJuSnBaVzVrYzFCaFoyVUtJQ0FnSUNBZ2NtVnNZWFJwYjI1emFHbHdjejE3VzNzZ0xpNHVZblZrWkhrc0lITjBZWFIxY3pvZ0lsQkZUa1JKVGtjaUxDQmthWEpsWTNScGIyNDZJQ0pwYm1OdmJXbHVaeUlnZlYxOUNpQWdJQ0FnSUhCaGNuUnVaWEp6YUdsd2N6MTdXM3NnTGk0dVlXTjBhWFpsTENCemRHRjBkWE02SUNKUVJVNUVTVTVISWl3Z1pHbHlaV04wYVc5dU9pQWlhVzVqYjIxcGJtY2lJSDFkZlFvZ0lDQWdMejRzQ2lBZ0tUc0tJQ0JsZUhCbFkzUW9jMk55WldWdUxtZGxkRUo1VW05c1pTZ2liR2x1YXlJc0lIc2dibUZ0WlRvZ0lsSmxjWFZsYzNSeklDZ3lLU0lnZlNrcExuUnZTR0YyWlVGMGRISnBZblYwWlNnS0lDQWdJQ0pvY21WbUlpd0tJQ0FnSUNJalpuSnBaVzVrTFhKbGNYVmxjM1J6SWl3S0lDQXBPd29nSUdOdmJuTjBJR1p5YVdWdVpGSnZkeUE5SUdSdlkzVnRaVzUwTG1kbGRFVnNaVzFsYm5SQ2VVbGtLQ0ptY21sbGJtUXRhVzUyYVhSbExXWnlhV1Z1WkMxaWRXUmtlU0lwSVRzS0lDQmpiMjV6ZENCaWRXUmtlVkp2ZHlBOUlHUnZZM1Z0Wlc1MExtZGxkRVZzWlcxbGJuUkNlVWxrS0NKemRISmxZV3N0YVc1MmFYUmxMV0oxWkdSNUxURWlLU0U3Q2lBZ1ptbHlaVVYyWlc1MExtTnNhV05yS0FvZ0lDQWdkMmwwYUdsdUtHWnlhV1Z1WkZKdmR5a3VaMlYwUW5sU2IyeGxLQ0ppZFhSMGIyNGlMQ0I3SUc1aGJXVTZJQ0pCWTJObGNIUWlJSDBwTEFvZ0lDazdDaUFnWm1seVpVVjJaVzUwTG1Oc2FXTnJLQW9nSUNBZ2QybDBhR2x1S0dKMVpHUjVVbTkzS1M1blpYUkNlVkp2YkdVb0ltSjFkSFJ2YmlJc0lIc2dibUZ0WlRvZ0lrRmpZMlZ3ZENCdWRXUm5aWE1pSUgwcExBb2dJQ2s3Q2lBZ1lYZGhhWFFnZDJGcGRFWnZjaWdvS1NBOVBpQjdDaUFnSUNCbGVIQmxZM1FvYlc5amEzTXVjbVZ6Y0c5dVpDa3VkRzlJWVhabFFtVmxia05oYkd4bFpGZHBkR2dvZXdvZ0lDQWdJQ0J5WlhGMVpYTjBTV1E2SUNKbWNtbGxibVF0WW5Wa1pIa2lMQW9nSUNBZ0lDQmtaV05wYzJsdmJqb2dJa0ZEUTBWUVZFVkVJaXdLSUNBZ0lIMHBPd29nSUNBZ1pYaHdaV04wS0cxdlkydHpMbUoxWkdSNVVtVnpjRzl1WkNrdWRHOUlZWFpsUW1WbGJrTmhiR3hsWkZkcGRHZ29ld29nSUNBZ0lDQndZWEowYm1WeWMyaHBjRWxrT2lBaVluVmtaSGt0TVNJc0NpQWdJQ0FnSUdSbFkybHphVzl1T2lBaVFVTlVTVlpGSWl3S0lDQWdJSDBwT3dvZ0lIMHBPd3A5S1RzSw==
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { FriendView } from "./friend-actions";
+import type { StreakPartnershipView } from "@/features/streak-buddies/ui/streak-actions";
+import { FriendsPage } from "./FriendsPage";
+
+const mocks = vi.hoisted(() => ({
+  lookup: vi.fn(),
+  respond: vi.fn(),
+  buddyRespond: vi.fn(),
+  refresh: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: mocks.refresh }),
+}));
+vi.mock("./friend-actions", () => ({
+  findReadingFriends: mocks.lookup,
+  respondToFriendRequest: mocks.respond,
+  removeFriendship: vi.fn(),
+  sendFriendRequest: vi.fn(),
+}));
+vi.mock("@/features/streak-buddies/ui/streak-actions", () => ({
+  inviteStreakBuddy: vi.fn(),
+  manageStreakPartnership: vi.fn(),
+  respondToStreakInvitation: mocks.buddyRespond,
+}));
+
+const buddy: FriendView = {
+  requestId: "friend-buddy",
+  userId: "buddy",
+  name: "Ayo",
+  status: "ACCEPTED",
+  direction: "friends",
+};
+const active: StreakPartnershipView = {
+  id: "buddy-1",
+  friendshipId: buddy.requestId,
+  partnerId: buddy.userId,
+  partnerName: buddy.name,
+  status: "ACTIVE",
+  direction: "accepted",
+  canResume: false,
+  pausedByYou: false,
+};
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+});
+
+it("shows the buddy first and only once, without showing search or empty requests", () => {
+  render(
+    <FriendsPage
+      relationships={[buddy, { ...buddy, requestId: "other", name: "Chidi" }]}
+      partnerships={[active]}
+    />,
+  );
+  expect(screen.getAllByText("Ayo")).toHaveLength(1);
+  const headings = screen
+    .getAllByRole("heading")
+    .map((heading) => heading.textContent?.trim());
+  expect(headings).toEqual(["Friends", "Streak buddies", "Friends"]);
+  expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("link", { name: /requests/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("opens search in a named sheet and restores focus on close", async () => {
+  mocks.lookup.mockResolvedValue([]);
+  render(<FriendsPage relationships={[]} partnerships={[]} />);
+  const trigger = screen.getByRole("button", { name: "Add friend" });
+  fireEvent.click(trigger);
+  const sheet = screen.getByRole("dialog", { name: "Add friend" });
+  fireEvent.change(within(sheet).getByRole("searchbox"), {
+    target: { value: "reader" },
+  });
+  fireEvent.click(within(sheet).getByRole("button", { name: "Search" }));
+  expect(await within(sheet).findByText(/No readers found/)).toBeVisible();
+  expect(mocks.lookup).toHaveBeenCalledWith("reader");
+  fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+it("keeps incoming invite deep links and existing acceptance actions", async () => {
+  render(
+    <FriendsPage
+      relationships={[{ ...buddy, status: "PENDING", direction: "incoming" }]}
+      partnerships={[{ ...active, status: "PENDING", direction: "incoming" }]}
+    />,
+  );
+  expect(screen.getByRole("link", { name: "Requests (2)" })).toHaveAttribute(
+    "href",
+    "#friend-requests",
+  );
+  const friendRow = document.getElementById("friend-invite-friend-buddy")!;
+  const buddyRow = document.getElementById("streak-invite-buddy-1")!;
+  fireEvent.click(within(friendRow).getByRole("button", { name: "Accept" }));
+  fireEvent.click(
+    within(buddyRow).getByRole("button", { name: "Accept nudges" }),
+  );
+  await waitFor(() => {
+    expect(mocks.respond).toHaveBeenCalledWith({
+      requestId: "friend-buddy",
+      decision: "ACCEPTED",
+    });
+    expect(mocks.buddyRespond).toHaveBeenCalledWith({
+      partnershipId: "buddy-1",
+      decision: "ACTIVE",
+    });
+  });
+});
