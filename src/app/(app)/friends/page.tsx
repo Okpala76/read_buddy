@@ -13,7 +13,14 @@ export default async function ReadingFriendsPage() {
   return (
     <div className="space-y-9">
       <FriendsPage relationships={relationships} partnerships={partnerships} />
-      <MilestoneActivity activity={{ ...milestones, received: [] }} />
+      <details className="border-border rounded-xl border px-4">
+        <summary className="cursor-pointer py-3 text-sm font-semibold">
+          Friends’ milestones
+        </summary>
+        <div className="pb-4">
+          <MilestoneActivity activity={{ ...milestones, received: [] }} />
+        </div>
+      </details>
     </div>
   );
 }

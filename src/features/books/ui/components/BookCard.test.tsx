@@ -283,7 +283,7 @@ it("sets a print range even before a legacy PDF has a confirmed page count", asy
     target: { value: "12" },
   });
   fireEvent.change(screen.getByLabelText(/How many pages/), {
-    target: { value: "234" },
+    target: { value: "280" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Save physical copy" }));
   expect(
@@ -292,7 +292,7 @@ it("sets a print range even before a legacy PDF has a confirmed page count", asy
   expect(attachPhysicalCopy).toHaveBeenCalledWith({
     bookId: baseBook.id,
     firstPage: 12,
-    lastPage: 234,
+    lastPage: 280,
     expectedPage: 0,
     expectedTotal: 300,
   });

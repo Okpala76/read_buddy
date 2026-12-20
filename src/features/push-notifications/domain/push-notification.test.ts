@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createInvitePushNotification,
   normalizePushNotificationPayload,
   resolveNotificationUrl,
 } from "./push-notification";
@@ -49,5 +50,21 @@ describe("push notification payload", () => {
     expect(resolveNotificationUrl(`${origin}/books`, origin)).toBe(
       `${origin}/books`,
     );
+  });
+});
+
+describe("invitation notifications", () => {
+  it.each([
+    ["FRIEND_INVITE", "friend-invite", "New friend request"],
+    ["STREAK_INVITE", "streak-invite", "New streak buddy invite"],
+  ] as const)("targets the matching request for %s", (kind, target, title) => {
+    const id = "ee6d1996-60ec-4690-81a1-2af33f208fe5";
+    const payload = createInvitePushNotification(kind, id);
+    expect(payload.title).toBe(title);
+    expect(payload.tag).toBe(`${target}-${id}`);
+    expect(
+      normalizePushNotificationPayload(payload, "https://www.readon.com.ng")
+        .url,
+    ).toBe(`https://www.readon.com.ng/friends#${target}-${id}`);
   });
 });

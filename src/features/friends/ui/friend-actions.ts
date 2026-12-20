@@ -4,6 +4,7 @@ import { and, eq, ilike, inArray, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { scheduleInvitePush } from "@/features/push-notifications/infrastructure/schedule-invite-push";
 import { db } from "@/db/client";
 import { readingFriends, users } from "@/db/schema";
 import { queueBuddyEmails } from "@/features/streak-buddies/infrastructure/queue-buddy-emails";
@@ -109,7 +110,7 @@ export async function sendFriendRequest(input: unknown) {
     .limit(1);
   if (!target.length) throw new Error("Reader not found");
 
-  await database().transaction(async (tx) => {
+  const invitation = await database().transaction(async (tx) => {
     const inserted = await tx
       .insert(readingFriends)
       .values({
@@ -128,7 +129,9 @@ export async function sendFriendRequest(input: unknown) {
       actorId: user.id,
       recipientIds: [userId],
     });
+    return { id: inserted[0].id, recipientId: userId };
   });
+  scheduleInvitePush("FRIEND_INVITE", invitation.recipientId, invitation.id);
   scheduleBuddyEmails(user.id);
   revalidatePath("/friends");
 }

@@ -4,7 +4,10 @@ import type {
   ReminderPushSendResult,
   ReminderPushSender,
 } from "@/features/reminders/application";
-import { createReadingReminderPushNotification } from "@/features/push-notifications/domain/push-notification";
+import {
+  createReadingReminderPushNotification,
+  type PushNotificationPayload,
+} from "@/features/push-notifications/domain/push-notification";
 import type {
   PushNotificationSender,
   PushSubscriptionRepository,
@@ -27,6 +30,18 @@ export class ScheduledPushNotificationService implements ReminderPushSender {
     userId: string,
     deliveryId: string,
   ): Promise<ReminderPushSendResult> {
+    return this.sendToUser(
+      userId,
+      deliveryId,
+      createReadingReminderPushNotification(deliveryId),
+    );
+  }
+
+  async sendToUser(
+    userId: string,
+    deliveryId: string,
+    payload: PushNotificationPayload,
+  ): Promise<ReminderPushSendResult> {
     const subscriptions = await this.repository.listActiveForUser(userId);
     if (subscriptions.length === 0) {
       return {
@@ -36,7 +51,6 @@ export class ScheduledPushNotificationService implements ReminderPushSender {
       };
     }
 
-    const payload = createReadingReminderPushNotification(deliveryId);
     const results = await Promise.all(
       subscriptions.map(async (subscription) => {
         try {

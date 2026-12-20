@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
+import { READON_SLOGAN } from "@/lib/brand";
+
 const features = [
   {
     icon: FileText,
@@ -56,18 +59,12 @@ export default function Home() {
       <div className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-5xl items-center">
         <section className="grid w-full gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <div className="mb-7 flex items-center gap-3">
-              <div className="bg-primary grid size-11 place-items-center rounded-xl">
-                <BookOpen
-                  className="text-primary-foreground size-5"
-                  aria-hidden="true"
-                />
-              </div>
-              <span className="text-foreground font-semibold">ReadOn</span>
+            <div className="mb-3">
+              <ReadOnLogo className="-ml-2 h-24 w-auto sm:h-28" />
             </div>
 
             <p className="text-primary text-sm font-semibold">
-              A calmer way to build a reading habit
+              {READON_SLOGAN}
             </p>
             <h1 className="text-foreground mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
               Read more consistently, one session at a time.
@@ -218,7 +215,7 @@ export default function Home() {
         </p>
       </section>
       <footer className="text-muted-foreground border-border mx-auto mt-8 flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm">
-        <span>ReadOn · One session at a time.</span>
+        <span>ReadOn · {READON_SLOGAN}</span>
         <Link
           href="/dashboard"
           className="text-primary inline-flex min-h-11 items-center gap-2 font-medium"

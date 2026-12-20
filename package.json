@@ -7,21 +7,22 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "cross-env DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy next build",
+    "dev": "node scripts/generate-brand-icons.mjs && next dev",
+    "build": "node scripts/generate-brand-icons.mjs && cross-env DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node scripts/generate-brand-icons.mjs && vitest run",
+    "test:watch": "node scripts/generate-brand-icons.mjs && vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:local": "drizzle-kit migrate --config=drizzle.config.ts",
     "db:migrate:prod": "node scripts/migrate-production.mjs",
     "db:studio": "drizzle-kit studio",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "brand:assets": "node scripts/generate-brand-icons.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "7.9.10",

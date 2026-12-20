@@ -29,3 +29,6 @@ backups/
 .vercel
 .env.local
 .env.production
+
+# Generated ReadOn brand icons (from public/brand/readon-power.webp)
+public/icons/readon-power-*.png

@@ -1,6 +1,8 @@
 import { SignUp } from "@clerk/nextjs";
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
+
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
+import { READON_SLOGAN } from "@/lib/brand";
 
 export default function SignUpPage() {
   return (
@@ -10,12 +12,9 @@ export default function SignUpPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xl font-semibold"
         >
-          <BookOpen className="text-primary size-7" aria-hidden="true" />
-          ReadOn
+          <ReadOnLogo className="h-20 w-auto" />
         </Link>
-        <p className="text-muted-foreground mt-2 text-sm">
-          Start with one book. Build the habit from there.
-        </p>
+        <p className="text-muted-foreground mt-2 text-sm">{READON_SLOGAN}</p>
       </div>
       <SignUp signInUrl="/sign-in" fallbackRedirectUrl="/dashboard" />
     </main>

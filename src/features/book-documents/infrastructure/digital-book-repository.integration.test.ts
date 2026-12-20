@@ -198,6 +198,83 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         )[0],
       ).toMatchObject({ pageCount: 12, confirmedPage: 0 });
     });
+    it("confirms a 280-page print copy of a 300-page PDF without changing reading history", async () => {
+      const s = await stage("application/pdf", 300);
+      await repo.saveDigitalBook(owner, { ...s.input, startNow: true }, s.key);
+      const bookId = s.input.uploadId;
+      const { savePhysicalCopy } =
+        await import("@/features/books/infrastructure/physical-copy");
+      const { DrizzleReadingSessionRepository } =
+        await import("@/features/reading/infrastructure/drizzle-reading-session-repository");
+      const logs = new DrizzleReadingSessionRepository();
+      const existing = {
+        bookId,
+        expectedPage: 0,
+        expectedTotal: 300,
+        firstPage: 1,
+        lastPage: 300,
+      };
+
+      // Model a legacy PDF-first book with a previously logged print session.
+      await savePhysicalCopy(owner, existing);
+      await logs.logReadingSession(owner, { bookId, endPage: 40, mood: null });
+      const [priorSession] = await db
+        .select()
+        .from(readingSessions)
+        .where(eq(readingSessions.bookId, bookId));
+      await db
+        .update(pdfReadingStates)
+        .set({ confirmedPage: 120, viewedPage: 120 })
+        .where(eq(pdfReadingStates.userId, owner));
+      await db
+        .update(books)
+        .set({ physicalPagesConfirmed: false })
+        .where(eq(books.id, bookId));
+
+      const confirmed = {
+        ...existing,
+        expectedPage: 40,
+        firstPage: 41,
+        lastPage: 280,
+      };
+      await expect(
+        savePhysicalCopy(owner, { ...confirmed, firstPage: 1 }),
+      ).rejects.toThrow(/saved progress/);
+      await savePhysicalCopy(owner, confirmed);
+      const [book] = await db.select().from(books).where(eq(books.id, bookId));
+      expect(book).toMatchObject({
+        totalPages: 280,
+        currentPage: 40,
+        physicalPagesConfirmed: true,
+        status: "READING",
+      });
+      expect(
+        await db
+          .select()
+          .from(readingSessions)
+          .where(eq(readingSessions.bookId, bookId)),
+      ).toEqual([priorSession]);
+      await logs.logReadingSession(owner, { bookId, endPage: 45, mood: null });
+      const sessions = await db
+        .select()
+        .from(readingSessions)
+        .where(eq(readingSessions.bookId, bookId));
+      expect(sessions).toHaveLength(2);
+      expect(sessions).toContainEqual(priorSession);
+      expect(sessions).toContainEqual(
+        expect.objectContaining({
+          pagesRead: 5,
+          source: "PHYSICAL",
+          endPage: 45,
+        }),
+      );
+      const [pdf] = await db
+        .select()
+        .from(pdfReadingStates)
+        .where(eq(pdfReadingStates.userId, owner));
+      expect(pdf).toMatchObject({ pageCount: 300, confirmedPage: 120 });
+    });
+
     it("deduplicates concurrent finalization of the same upload", async () => {
       const s = await stage();
       const results = await Promise.all([

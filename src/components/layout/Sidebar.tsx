@@ -2,10 +2,11 @@
 
 import { InstallAppMenuItem } from "@/features/pwa/ui/InstallAppExperience";
 import { SignOutButton } from "@clerk/nextjs";
-import { BookOpen, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ReadOnLogo } from "@/components/brand/ReadOnLogo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { isNavigationItemActive, productNavigation } from "./navigation";
@@ -20,11 +21,7 @@ export function Sidebar() {
           href="/dashboard"
           className="text-sidebar-foreground flex items-center gap-2 text-lg font-semibold"
         >
-          <BookOpen
-            className="text-sidebar-primary size-6"
-            aria-hidden="true"
-          />
-          <span>ReadOn</span>
+          <ReadOnLogo className="-ml-1 h-14 w-auto" />
         </Link>
       </div>
 
