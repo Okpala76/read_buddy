@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, lte, or } from "drizzle-orm";
+import { and, eq, gte, lte, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   readingFriends,
@@ -24,11 +24,15 @@ function database() {
 export async function sendDailyNudges(
   user: { id: string; timezone: string },
   now = new Date(),
-): Promise<{
-  sent: number;
-  skipped: number;
-  alreadySent: boolean;
-}> {
+) {
+  const { sent, skipped, alreadySent } = await commitDailyNudges(user, now);
+  return { sent, skipped, alreadySent };
+}
+
+export async function commitDailyNudges(
+  user: { id: string; timezone: string },
+  now = new Date(),
+) {
   const senderDay = localDayKey(now, user.timezone);
   const day = getUserDayUtcRange(now, user.timezone);
   const result = await database().transaction(async (tx) => {
@@ -60,7 +64,8 @@ export async function sendDailyNudges(
       })
       .onConflictDoNothing()
       .returning({ id: streakNudgeBatches.id });
-    if (!inserted.length) return { sent: 0, skipped: 0, alreadySent: true };
+    if (!inserted.length)
+      return { sent: 0, skipped: 0, alreadySent: true, nudges: [] };
 
     const partnerships = await tx
       .select({
@@ -86,12 +91,13 @@ export async function sendDailyNudges(
     const ids = [
       ...new Set(partnerships.map((p) => (p.low === user.id ? p.high : p.low))),
     ].sort();
-    if (!ids.length) return { sent: 0, skipped: 0, alreadySent: false };
+    if (!ids.length)
+      return { sent: 0, skipped: 0, alreadySent: false, nudges: [] };
     const recipients = await tx
       .select({ id: users.id, timezone: users.timezone, email: users.email })
       .from(users)
       .where(or(...ids.map((id) => eq(users.id, id))));
-    let sent = 0;
+    const nudges: { id: string; recipientId: string }[] = [];
     for (const recipient of recipients.sort((a, b) =>
       a.id.localeCompare(b.id),
     )) {
@@ -133,10 +139,61 @@ export async function sendDailyNudges(
           updatedAt: now,
           nextAttemptAt: now,
         });
+        nudges.push({ id: created[0].id, recipientId: recipient.id });
       }
-      sent += created.length;
     }
-    return { sent, skipped: recipients.length - sent, alreadySent: false };
+    return {
+      sent: nudges.length,
+      skipped: recipients.length - nudges.length,
+      alreadySent: false,
+      nudges,
+    };
   });
   return result;
+}
+
+/** Validate the committed nudge immediately before device delivery. */
+export async function canPushNudge(
+  target: { id: string; recipientId: string },
+  now = new Date(),
+): Promise<boolean> {
+  const [nudge] = await database()
+    .select({
+      recipientDay: streakNudges.recipientDay,
+      timezone: users.timezone,
+      active: sql<boolean>`exists (
+        select 1 from streak_partnerships p
+        join reading_friends f on f.id = p.friendship_id
+        where p.status = 'ACTIVE' and f.status = 'ACCEPTED'
+        and ((f.user_low_id = ${streakNudges.senderId} and f.user_high_id = ${streakNudges.recipientId})
+          or (f.user_high_id = ${streakNudges.senderId} and f.user_low_id = ${streakNudges.recipientId}))
+      )`,
+    })
+    .from(streakNudges)
+    .innerJoin(users, eq(users.id, streakNudges.recipientId))
+    .where(
+      and(
+        eq(streakNudges.id, target.id),
+        eq(streakNudges.recipientId, target.recipientId),
+      ),
+    );
+  if (
+    !nudge?.active ||
+    localDayKey(now, nudge.timezone) !== nudge.recipientDay
+  ) {
+    return false;
+  }
+  const day = getUserDayUtcRange(now, nudge.timezone);
+  const read = await database()
+    .select({ id: readingSessions.id })
+    .from(readingSessions)
+    .where(
+      and(
+        eq(readingSessions.userId, target.recipientId),
+        gte(readingSessions.readAt, day.startDate),
+        lte(readingSessions.readAt, now),
+      ),
+    )
+    .limit(1);
+  return read.length === 0;
 }

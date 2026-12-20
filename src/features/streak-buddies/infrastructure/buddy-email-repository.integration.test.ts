@@ -22,6 +22,7 @@ const m = vi.hoisted(() => ({
   auth: vi.fn(),
   schedule: vi.fn(),
   push: vi.fn(),
+  socialPush: vi.fn(),
   failQueue: false,
 }));
 vi.mock("@/lib/auth/server", () => ({ requireAuth: m.auth }));
@@ -30,6 +31,10 @@ vi.mock("./dispatch-buddy-emails", () => ({ scheduleBuddyEmails: m.schedule }));
 vi.mock(
   "@/features/push-notifications/infrastructure/schedule-invite-push",
   () => ({ scheduleInvitePush: m.push }),
+);
+vi.mock(
+  "@/features/push-notifications/infrastructure/schedule-social-push",
+  () => ({ scheduleSocialPush: m.socialPush }),
 );
 vi.mock("./queue-buddy-emails", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./queue-buddy-emails")>();
@@ -107,6 +112,7 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         requestId: friendId,
         decision: "ACCEPTED",
       });
+      expect(m.socialPush).not.toHaveBeenCalled();
       m.auth.mockResolvedValue({ id: owner });
       await streak.inviteStreakBuddy({ friendshipId: friendId });
       const [r] = await db
@@ -166,6 +172,9 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
       ]);
       expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
       expect(m.push).toHaveBeenCalledTimes(2);
+      expect(m.socialPush).toHaveBeenCalledExactlyOnceWith("STREAK_ACCEPTED", [
+        { id: partnershipId, recipientId: owner },
+      ]);
       const queued = await rows(),
         confirmed = queued.filter((r) => r.kind === "STREAK_ACCEPTED");
       expect(confirmed).toHaveLength(2);

@@ -39,6 +39,26 @@ export function createInvitePushNotification(
   };
 }
 
+export function createSocialPushNotification(
+  kind: "STREAK_ACCEPTED" | "NUDGE",
+  id: string,
+): PushNotificationPayload {
+  if (kind === "STREAK_ACCEPTED") {
+    return {
+      title: "Streak buddy invite accepted",
+      body: "You have a new streak buddy.",
+      url: "/friends",
+      tag: `streak-accepted-${id}`,
+    };
+  }
+  return {
+    title: "A reading nudge",
+    body: "Your streak buddy is cheering you on.",
+    url: "/dashboard?notifications=open",
+    tag: `reading-nudge-${id}`,
+  };
+}
+
 const DEFAULT_PUSH_NOTIFICATION: PushNotificationPayload = {
   title: "ReadOn",
   body: "Open ReadOn to continue.",

@@ -5,8 +5,12 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db } from "@/db/client";
 import { streakNudges, users } from "@/db/schema";
+import { scheduleSocialPush } from "@/features/push-notifications/infrastructure/schedule-social-push";
 import { requireAuth } from "@/lib/auth/server";
-import { sendDailyNudges } from "../infrastructure/nudge-repository";
+import {
+  canPushNudge,
+  commitDailyNudges,
+} from "../infrastructure/nudge-repository";
 import { dispatchNudgeEmails } from "../infrastructure/dispatch-nudge-emails";
 
 function database() {
@@ -16,7 +20,8 @@ function database() {
 
 export async function nudgeMyBuddies() {
   const user = await requireAuth();
-  const result = await sendDailyNudges(user);
+  const { nudges, ...result } = await commitDailyNudges(user);
+  scheduleSocialPush("NUDGE", nudges, canPushNudge);
   if (result.sent > 0)
     after(async () => {
       try {

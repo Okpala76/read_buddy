@@ -125,6 +125,34 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
         providerMessageId: "message",
       });
     });
+    it("only exposes new, valid nudge recipients to device push", async () => {
+      const actor = { id: senderId, timezone: "UTC" };
+      const [first, second] = await Promise.all([
+        nudges.commitDailyNudges(actor, now),
+        nudges.commitDailyNudges(actor, now),
+      ]);
+      const targets = [...first.nudges, ...second.nudges];
+      expect(targets).toHaveLength(1);
+      const [target] = targets;
+      expect(target.recipientId).toBe(recipientId);
+      expect(await nudges.canPushNudge(target, now)).toBe(true);
+      expect(
+        await nudges.canPushNudge({ ...target, recipientId: senderId }, now),
+      ).toBe(false);
+      expect(
+        await nudges.canPushNudge(target, new Date("2026-11-30T00:00:00Z")),
+      ).toBe(false);
+      await db
+        .update(reminderPreferences)
+        .set({ emailEnabled: false })
+        .where(eq(reminderPreferences.userId, recipientId));
+      expect(await nudges.canPushNudge(target, now)).toBe(true);
+      await db
+        .update(streakPartnerships)
+        .set({ status: "PAUSED", pausedByUserId: senderId })
+        .where(eq(streakPartnerships.invitedByUserId, senderId));
+      expect(await nudges.canPushNudge(target, now)).toBe(false);
+    });
     it("retries temporary failures with the same immutable payload and delivery ID", async () => {
       await queue();
       sender.sendNudge.mockResolvedValueOnce({
@@ -165,6 +193,10 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION_TESTS === "true")(
     it("skips a recipient who has read since the nudge", async () => {
       await queue();
       await reading(recipientId);
+      const row = await delivery();
+      expect(
+        await nudges.canPushNudge({ id: row!.nudgeId, recipientId }, now),
+      ).toBe(false);
       expect((await process()).skipped).toBe(1);
       expect((await delivery())?.errorCode).toBe("ALREADY_READ_TODAY");
       expect(sender.sendNudge).not.toHaveBeenCalled();

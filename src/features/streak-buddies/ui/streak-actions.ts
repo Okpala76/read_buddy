@@ -4,6 +4,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { scheduleSocialPush } from "@/features/push-notifications/infrastructure/schedule-social-push";
 import { scheduleInvitePush } from "@/features/push-notifications/infrastructure/schedule-invite-push";
 import { db } from "@/db/client";
 import { readingFriends, streakPartnerships, users } from "@/db/schema";
@@ -183,7 +184,7 @@ export async function respondToStreakInvitation(input: unknown) {
       decision: z.enum(["ACTIVE", "DECLINED"]),
     })
     .parse(input);
-  await database().transaction(async (tx) => {
+  const inviter = await database().transaction(async (tx) => {
     const rows = await tx
       .select({
         id: streakPartnerships.id,
@@ -248,8 +249,14 @@ export async function respondToStreakInvitation(input: unknown) {
         actorId: user.id,
         recipientIds: [item.low, item.high],
       });
+    return decision === "ACTIVE" ? item.invitedByUserId : null;
   });
-  if (decision === "ACTIVE") scheduleBuddyEmails(user.id);
+  if (inviter) {
+    scheduleSocialPush("STREAK_ACCEPTED", [
+      { id: partnershipId, recipientId: inviter },
+    ]);
+    scheduleBuddyEmails(user.id);
+  }
   revalidatePath("/friends");
 }
 
