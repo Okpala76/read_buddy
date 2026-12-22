@@ -1,5 +1,5 @@
 import { PhysicalCopyForm } from "@/features/books/ui/components/PhysicalCopyForm";
-import Link from "next/link";
+import { ContinueEpubButton } from "@/features/book-documents/ui/ContinueEpubButton";
 import type { BookView } from "@/features/books/ui/book-view";
 import { LogReadingForm } from "./LogReadingForm";
 import { SessionList, type SessionData } from "./SessionList";
@@ -18,15 +18,9 @@ export function ReadingPage({
   return (
     <div className="space-y-10">
       <header className="max-w-2xl">
-        <p className="text-primary text-sm font-medium">Reading</p>
         <h1 className="text-foreground mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Save where you stopped.
+          {currentBook?.epubProgress ? "Continue reading" : "Log reading"}
         </h1>
-        <p className="text-muted-foreground mt-2">
-          {currentBook?.physicalPagesConfirmed === false
-            ? "Set up your print edition once before logging physical pages. Your PDF progress stays separate."
-            : "Enter the last page you finished. ReadOn calculates the pages read and updates your book progress, today’s goal, and streak automatically."}
-        </p>
       </header>
 
       {currentBook?.physicalPagesConfirmed === false ? (
@@ -38,14 +32,8 @@ export function ReadingPage({
         </section>
       ) : currentBook?.epubProgress ? (
         <section className="border-border space-y-3 rounded-xl border p-5">
-          <h2 className="font-semibold">Continue {currentBook.title}</h2>
-          <p className="text-muted-foreground text-sm">
-            EPUBs use reading locations. Finish a session in the reader to
-            update your streak without inventing paper pages.
-          </p>
-          <Link href="/books" className="text-primary underline">
-            Open your library reader
-          </Link>
+          <h2 className="font-semibold">{currentBook.title}</h2>
+          <ContinueEpubButton key={currentBook.id} bookId={currentBook.id} />
         </section>
       ) : (
         <LogReadingForm currentBook={currentBook} dailyTarget={dailyTarget} />
