@@ -9,6 +9,7 @@ function toDomain(row: typeof books.$inferSelect): Book {
     userId: row.userId,
     title: row.title,
     author: row.author,
+    physicalPagesConfirmed: row.physicalPagesConfirmed,
     totalPages: row.totalPages,
     currentPage: row.currentPage,
     status: row.status as BookStatus,

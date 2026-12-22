@@ -1,3 +1,4 @@
+import { PhysicalCopyForm } from "@/features/books/ui/components/PhysicalCopyForm";
 import Link from "next/link";
 import type { BookView } from "@/features/books/ui/book-view";
 import { LogReadingForm } from "./LogReadingForm";
@@ -22,13 +23,20 @@ export function ReadingPage({
           Save where you stopped.
         </h1>
         <p className="text-muted-foreground mt-2">
-          Enter the last page you finished. ReadOn calculates the pages read and
-          updates your book progress, today&apos;s goal, and streak
-          automatically.
+          {currentBook?.physicalPagesConfirmed === false
+            ? "Set up your print edition once before logging physical pages. Your PDF progress stays separate."
+            : "Enter the last page you finished. ReadOn calculates the pages read and updates your book progress, today’s goal, and streak automatically."}
         </p>
       </header>
 
-      {currentBook?.epubProgress ? (
+      {currentBook?.physicalPagesConfirmed === false ? (
+        <section className="bg-card mx-auto max-w-xl space-y-4 rounded-2xl border p-5">
+          <h2 className="text-xl font-bold">
+            Set up your physical copy of {currentBook.title}
+          </h2>
+          <PhysicalCopyForm book={currentBook} />
+        </section>
+      ) : currentBook?.epubProgress ? (
         <section className="border-border space-y-3 rounded-xl border p-5">
           <h2 className="font-semibold">Continue {currentBook.title}</h2>
           <p className="text-muted-foreground text-sm">

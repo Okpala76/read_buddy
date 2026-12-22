@@ -189,6 +189,7 @@ export async function saveDigitalBook(
       userId,
       title: input.title,
       author: input.author || "Unknown author",
+      physicalPagesConfirmed: row.contentType !== "application/pdf",
       totalPages: row.pageCount ?? 1,
       currentPage: 0,
       status: input.startNow ? "READING" : "QUEUED",
