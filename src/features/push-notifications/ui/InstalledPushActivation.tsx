@@ -19,12 +19,14 @@ import {
 } from "@/features/push-notifications/ui/push-browser";
 import { PushNotificationSettings } from "@/features/push-notifications/ui/PushNotificationSettings";
 
-const INTRO_KEY_PREFIX = "read-buddy:installed-push-intro:v1:";
+const INTRO_KEY_PREFIX = "read-buddy:installed-push-intro:session:";
+const unavailableStorageDismissals = new Set<string>();
 
 function wasDismissed(userId: string): boolean {
+  if (unavailableStorageDismissals.has(userId)) return true;
   try {
     return (
-      window.localStorage.getItem(INTRO_KEY_PREFIX + userId) === "dismissed"
+      window.sessionStorage.getItem(INTRO_KEY_PREFIX + userId) === "dismissed"
     );
   } catch {
     return false;
@@ -66,7 +68,7 @@ export function InstalledPushActivation({
         subscription !== null &&
         subscriptionUsesVapidKey(subscription, vapidPublicKey);
 
-      if (!cancelled && !alreadyEnabled) {
+      if (!cancelled && !alreadyEnabled && !wasDismissed(userId)) {
         setOpen(true);
       }
     };
@@ -84,9 +86,9 @@ export function InstalledPushActivation({
     setOpen(false);
     if (!userId) return;
     try {
-      window.localStorage.setItem(INTRO_KEY_PREFIX + userId, "dismissed");
+      window.sessionStorage.setItem(INTRO_KEY_PREFIX + userId, "dismissed");
     } catch {
-      // This session remains dismissed even when storage is unavailable.
+      unavailableStorageDismissals.add(userId);
     }
   };
 

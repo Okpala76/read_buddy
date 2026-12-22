@@ -60,6 +60,7 @@ describe("installed PWA notification activation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    window.sessionStorage.clear();
     configure();
   });
   afterEach(cleanup);
@@ -103,7 +104,7 @@ describe("installed PWA notification activation", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("respects dismissal on subsequent mounts while leaving Reminders accessible", async () => {
+  it("respects dismissal on subsequent mounts in the same app session", async () => {
     const view = render(<InstalledPushActivation vapidPublicKey="AQAB" />);
     fireEvent.click(
       await screen.findByRole("button", { name: "Not now / Done" }),
@@ -116,5 +117,28 @@ describe("installed PWA notification activation", () => {
     expect(
       screen.queryByText("Get your reading reminders"),
     ).not.toBeInTheDocument();
+  });
+
+  it("can ask again in a new app session", async () => {
+    const view = render(<InstalledPushActivation vapidPublicKey="AQAB" />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Not now / Done" }),
+    );
+    view.unmount();
+    window.sessionStorage.clear();
+
+    render(<InstalledPushActivation vapidPublicKey="AQAB" />);
+    expect(await screen.findByText("Get your reading reminders")).toBeVisible();
+    expect(mocks.permissionRequest).not.toHaveBeenCalled();
+  });
+
+  it("does not carry over an old permanent dismissal", async () => {
+    window.localStorage.setItem(
+      "read-buddy:installed-push-intro:v1:test-user",
+      "dismissed",
+    );
+
+    render(<InstalledPushActivation vapidPublicKey="AQAB" />);
+    expect(await screen.findByText("Get your reading reminders")).toBeVisible();
   });
 });
