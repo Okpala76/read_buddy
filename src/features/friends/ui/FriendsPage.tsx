@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Search, UserRoundPlus, UsersRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,41 @@ export function FriendsPage({
 }) {
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [visibleViewport, setVisibleViewport] = useState<{
+    bottom: number;
+    maxHeight: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!searchOpen || !viewport) return;
+
+    const resizeSheet = () => {
+      const layoutHeight = document.documentElement.clientHeight;
+      if (!layoutHeight || !viewport.height || viewport.scale !== 1) {
+        setVisibleViewport(null);
+        return;
+      }
+      setVisibleViewport({
+        bottom: Math.max(
+          0,
+          layoutHeight - viewport.offsetTop - viewport.height,
+        ),
+        maxHeight: Math.floor(viewport.height * 0.85),
+      });
+    };
+
+    resizeSheet();
+    viewport.addEventListener("resize", resizeSheet);
+    viewport.addEventListener("scroll", resizeSheet);
+    window.addEventListener("resize", resizeSheet);
+    return () => {
+      viewport.removeEventListener("resize", resizeSheet);
+      viewport.removeEventListener("scroll", resizeSheet);
+      window.removeEventListener("resize", resizeSheet);
+    };
+  }, [searchOpen]);
+
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searched, setSearched] = useState(false);
@@ -136,6 +171,7 @@ export function FriendsPage({
           </SheetTrigger>
           <SheetContent
             side="bottom"
+            style={visibleViewport ?? undefined}
             className="max-h-[85dvh] space-y-4 overflow-y-auto p-4 sm:mx-auto sm:max-w-lg sm:p-6"
           >
             <SheetHeader className="pr-12 text-left">
@@ -183,7 +219,7 @@ export function FriendsPage({
                   setResults([]);
                 }}
                 placeholder="Name or exact email address"
-                className="border-input bg-background min-h-11 w-full rounded-lg border px-3 text-sm sm:flex-1"
+                className="border-input bg-background min-h-11 w-full rounded-lg border px-3 text-base sm:flex-1"
               />
               <button
                 type="submit"
