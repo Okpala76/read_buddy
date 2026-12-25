@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -86,6 +87,48 @@ it("opens search in a named sheet and restores focus on close", async () => {
   expect(mocks.lookup).toHaveBeenCalledWith("reader");
   fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
   await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+it("keeps Add friend above the keyboard as the visual viewport resizes and pans", () => {
+  const viewport = Object.assign(new EventTarget(), {
+    height: 800,
+    offsetTop: 0,
+    scale: 1,
+  });
+  vi.stubGlobal("visualViewport", viewport);
+  const layoutHeight = vi
+    .spyOn(document.documentElement, "clientHeight", "get")
+    .mockReturnValue(800);
+
+  try {
+    render(<FriendsPage relationships={[]} partnerships={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add friend" }));
+    const sheet = screen.getByRole("dialog", { name: "Add friend" });
+    expect(sheet).toHaveStyle({ bottom: "0px", maxHeight: "680px" });
+
+    viewport.height = 480;
+    act(() => {
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(sheet).toHaveStyle({ bottom: "320px", maxHeight: "408px" });
+
+    viewport.offsetTop = 40;
+    act(() => {
+      viewport.dispatchEvent(new Event("scroll"));
+    });
+    expect(sheet).toHaveStyle({ bottom: "280px", maxHeight: "408px" });
+
+    viewport.height = 800;
+    viewport.offsetTop = 0;
+    act(() => {
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(sheet).toHaveStyle({ bottom: "0px", maxHeight: "680px" });
+  } finally {
+    cleanup();
+    layoutHeight.mockRestore();
+    vi.unstubAllGlobals();
+  }
 });
 
 it("keeps incoming invite deep links and existing acceptance actions", async () => {
